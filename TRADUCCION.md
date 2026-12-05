@@ -26,3 +26,13 @@ Traducción completa al español de `index.html` (juego autocontenido en un úni
 
 - Registro crudo y coloquial del original conservado donde el texto lo pide.
 - Los coloquialismos sin equivalente natural peninsular se adaptaron a fórmulas latinas de comprensión internacional.
+
+## Característica añadida: reutilizar el paquete de imágenes de otra chica (personajes personalizados)
+
+El creador de personajes estaba limitado por la generación de imágenes: crear una chica nueva exigía un pack completo desde cero. Se añadió una vía para reutilizar packs existentes, con dos mecanismos complementarios:
+
+1. **Préstamo directo (en el juego parcheado)**: en la sección "Modelo de imagen" del creador hay un desplegable "Usar paquete de otra chica" con las chicas que tienen un paquete cargado (Elena/Mara/Pippa). Al elegir una, el campo `imageModel` se guarda con la personaje (en `inputs`, dentro del almacén `wayward-custom-wives`) y viaja al estado de partida vía el arquetipo generado (`KE`/`Ry`). El constructor de identificadores de talento (`J8` → `nC` → `sC`, único punto de paso tanto para la generación runtime como para la batch) antepone entonces el shortname prestado (`pippa__task-idle__…`) en lugar del propio, de modo que **cada petición de imagen resuelve contra las imágenes ya existentes de esa chica** — sin generar nada nuevo. También es editable en partida desde el panel "· modelo de imagen" del retrato.
+
+2. **Exportación de pack derivado (botón)**: al haber elegido un paquete prestado aparece el botón "Exportar un pack .js propio (reusa las mismas imágenes)". Genera y descarga un `images.js` con las entradas del paquete origen copiadas, con el `talentName` reescrito con el identificador del personaje personalizado delante (`custom_xxxx__task-idle__…`) y el `imagePath` intacto (mismo arte). Este archivo hace a la personaje autocontenida: funciona también en builds sin parchear (el cargador prueba `images.js` en primer lugar) y se puede compartir junto al personaje exportado. Si ya existe un `images.js` en la carpeta, fusionar o renombrar (p. ej. a `images-2026-11-09.js` si no existe).
+
+Verificación: acorn tras cada parcheo; arnés jsdom con pack de prueba servido por la vía legítima (`images-2026-11-09.js`): el desplegable lista a Pippa, el cambio persiste en `inputs.imageModel`, la partida arranca con el arquetipo portando `imageModel`, el export produce el formato correcto (`custom_<id>__<resto>`, imagePath intacto, `characters:[custom_<id>]`, `packId: derived_<id>_<origen>`) y la batería completa (arranque ES, partida, build EN, save EN→ES) se mantiene en 0 errores.
