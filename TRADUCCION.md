@@ -117,3 +117,27 @@ Verificado en jsdom: deteccion del save real, aplicacion de los trucos
 anuladas, 0 errores), save reescrito validado byte a byte con un decodificador
 independiente del formato del juego, y arranque del juego con el save
 trucado: entra en partida, muestra Oro 999999 en el HUD y 0 errores.
+
+Actualizacion del entrenador: deteccion y trucos temporales.
+
+Deteccion: ya no busca solo la clave tavern-game; escanea TODAS las claves
+del localStorage, decodifica cada una e identifica las que son guardados del
+juego. Los muestra en un desplegable (el principal queda preseleccionado) y,
+si no encuentra nada, muestra un diagnostico con el origen de la pagina, las
+claves visibles y las causas tipicas (el entrenador solo comparte
+almacenamiento con el juego si ambos se abren desde el mismo origen: mismo
+navegador, mismo perfil, y mismo esquema: doble clic con doble clic, o mismo
+servidor/puerto si el juego esta servido).
+
+Trucos temporales con memoria: energia/animo, excitacion, recuerdos,
+fastidio/volatilidad, fatiga/stats del jugador y acepta-todo son ahora
+TEMPORALES. Al activarlos se guarda una instantanea del estado previo; se
+mantienen fijos mientras esten marcados (se reaplican tras cada autoguardado,
+asi que no bajan) y al desmarcar la casilla se restauran solos los valores
+de antes de activarlos, sin pulsar Aplicar. El oro, la deuda, los atributos
+y la confianza son PERMANENTES: se quedan escritos en el save.
+
+Verificado en jsdom: deteccion de 2 guardados con seleccion del principal,
+aplicacion de trucos, restauracion exacta al desmarcar (animo 75, excitacion
+0 y las 21 restricciones originales vueltas a su sitio, oro intacto),
+reactivacion correcta, y el juego carga el save con el oro trucado y 0 errores.

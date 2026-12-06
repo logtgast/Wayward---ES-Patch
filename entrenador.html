@@ -21,28 +21,37 @@
   input[type=number]{background:#1c1917;border:1px solid #57534e;color:#fff;border-radius:6px;padding:7px 10px;width:130px;font-size:14px}
   input[type=checkbox]{width:16px;height:16px;accent-color:#9f1239}
   label.chk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+  select{background:#1c1917;border:1px solid #57534e;color:#fff;border-radius:6px;padding:7px 10px;font-size:13px;max-width:100%}
   #estado{font-size:14px}
   #estado b{color:#fbbf24}
   .ok{color:#4ade80}.bad{color:#f87171}.dim{color:#a8a29e}
+  .tag{font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+  .tmp{background:#78350f;color:#fcd34d}
+  .per{background:#14532d;color:#86efac}
   .log{font-size:12.5px;color:#d6d3d1;background:#1c1917;border-radius:6px;padding:8px 10px;max-height:180px;overflow:auto;margin-top:8px;white-space:pre-wrap}
   kbd{background:#44403c;border-radius:4px;padding:1px 6px;font-size:12px}
-  .note{font-size:13px;color:#a8a29e;margin-top:8px}
+  .note{font-size:13px;color:#a8a29e;margin-top:8px;white-space:pre-line}
 </style>
 </head>
 <body>
 <h1>Wayward — Entrenador de partida</h1>
-<div class="sub">Archivo independiente. Lee y modifica el guardado local del juego (<code>tavern-game</code>) en este navegador. Ábrelo en otra pestaña del mismo navegador y misma carpeta que el juego.</div>
+<div class="sub">Archivo independiente. Busca el guardado del juego en el <code>localStorage</code> de este navegador y lo modifica en vivo. Ábrelo en otra pestaña del <b>mismo navegador</b> y del <b>mismo origen</b> que el juego (misma carpeta si lo abres con doble clic).</div>
 
 <section>
   <h2>1 · Partida detectada</h2>
-  <div id="estado">Pulsa «Buscar partida».</div>
-  <div class="row"><button id="btnBuscar">Buscar partida</button><button id="btnRefrescar" disabled>Refrescar</button></div>
+  <div id="estado">Buscando partida…</div>
+  <div class="row">
+    <button id="btnBuscar">Buscar partida</button>
+    <button id="btnRefrescar" disabled>Refrescar</button>
+    <select id="selSave" style="display:none"></select>
+  </div>
+  <div id="diag" class="note"></div>
 </section>
 
 <section>
-  <h2>2 · Trucos</h2>
+  <h2>2 · Trucos <span class="dim" style="font-size:12px">( <span class="tag tmp">temporal</span> = se mantiene mientras esté marcado y se restaura al quitarlo · <span class="tag per">permanente</span> = se queda escrito en el save )</span></h2>
 
-  <h2 style="margin-top:10px">💰 Dinero</h2>
+  <h2 style="margin-top:10px">💰 Dinero <span class="tag per">permanente</span></h2>
   <div class="row">
     <label class="chk"><input type="checkbox" id="chkOro" checked></label>
     <span>Oro =</span><input type="number" id="oro" value="999999" min="0" step="1000">
@@ -51,24 +60,25 @@
 
   <h2 style="margin-top:14px">📊 Stats del personaje</h2>
   <div class="row">
-    <label class="chk"><input type="checkbox" id="chkStats" checked> Energía / Ánimo al 100</label>
-    <label class="chk"><input type="checkbox" id="chkArousal" checked> Excitación al 100</label>
-    <label class="chk"><input type="checkbox" id="chkAtrib"> Todos los atributos al 100</label>
-    <label class="chk"><input type="checkbox" id="chkFatiga" checked> Jugador sin fatiga</label>
+    <label class="chk"><input type="checkbox" id="chkStats" checked> Energía / Ánimo al 100<span class="tag tmp">temporal</span></label>
+    <label class="chk"><input type="checkbox" id="chkArousal" checked> Excitación al 100<span class="tag tmp">temporal</span></label>
+    <label class="chk"><input type="checkbox" id="chkAtrib"> Todos los atributos al 100<span class="tag per">permanente</span></label>
+    <label class="chk"><input type="checkbox" id="chkFatiga" checked> Jugador sin fatiga y stats al 100<span class="tag tmp">temporal</span></label>
   </div>
+  <div class="note">Los temporales no bajan mientras estén marcados (se reaplican con cada autoguardado) y al desmarcarlos la chica recupera los valores que tenía antes de activarlos.</div>
 
-  <h2 style="margin-top:14px">💞 Sentimientos y humor</h2>
+  <h2 style="margin-top:14px">💌 Sentimientos y humor</h2>
   <div class="row">
-    <label class="chk"><input type="checkbox" id="chkConfianza" checked> Confianza al 100</label>
-    <label class="chk"><input type="checkbox" id="chkRecuerdos"> Recuerdos negativos → contentos e intensos</label>
-    <label class="chk"><input type="checkbox" id="chkAnimo"> Fastidio y volatilidad a 0</label>
+    <label class="chk"><input type="checkbox" id="chkConfianza"> Confianza al 100<span class="tag per">permanente</span></label>
+    <label class="chk"><input type="checkbox" id="chkRecuerdos"> Recuerdos negativos → contentos e intensos<span class="tag tmp">temporal</span></label>
+    <label class="chk"><input type="checkbox" id="chkAnimo"> Fastidio y volatilidad a 0<span class="tag tmp">temporal</span></label>
   </div>
 
-  <h2 style="margin-top:14px">🔓 Acepta todo sin titubear</h2>
+  <h2 style="margin-top:14px">🔓 Acepta todo sin titubear <span class="tag tmp">temporal</span></h2>
   <div class="row">
     <label class="chk"><input type="checkbox" id="chkAcepta" checked> Todas las restricciones a 0 y ánimo favorable en todas las categorías (aunque estuvieran altísimas)</label>
   </div>
-  <div class="note">Afecta a todos los personajes del guardado y también a las restricciones por cliente (byPatron) y conyugales (marital).</div>
+  <div class="note">Afecta a todos los personajes del guardado y también a las restricciones por cliente (byPatron) y conyugales (marital). Al desmarcarlo se restauran las restricciones que hubiera antes de activarlo.</div>
 </section>
 
 <section>
@@ -78,7 +88,7 @@
     <label class="chk"><input type="checkbox" id="chkVivo"> Vigilancia en vivo (reaplicar cada 3 s)</label>
   </div>
   <div id="log" class="log">Sin cambios todavía.</div>
-  <div class="note"><b>Cómo verlo dentro del juego:</b> los cambios se escriben en el guardado del navegador. Con el juego abierto, entra al menú (<kbd>☰</kbd>) → <b>Cargar partida</b>, o recarga la página del juego. Con la vigilancia activada, el entrenador reaplica los trucos cada vez que el juego autoguarda.</div>
+  <div class="note"><b>Cómo verlo dentro del juego:</b> los cambios se escriben en el guardado del navegador. Con el juego abierto, entra al menú (<kbd>☰</kbd>) → <b>Cargar partida</b>, o recarga la página del juego. Con la vigilancia activada, el entrenador reaplica los trucos cada vez que el juego autoguarda (así los stats temporales no bajan nunca).</div>
 </section>
 
 <section>
@@ -114,14 +124,14 @@ async function deflateRaw(u8){
   await wr.write(u8);await wr.close();
   return pumpStream(cs.readable);
 }
-/* compresion sin perdida de reserva: bloques almacenados, descompresible por cualquier inflador */
+/* compresión sin pérdida de reserva: bloques almacenados, descomprimible por cualquier inflador */
 function deflateRawStore(u8){
   const out=[];let i=0;
   if(u8.length===0)return new Uint8Array([1,0,0,255,255]);
   while(i<u8.length){
     const chunk=Math.min(65535,u8.length-i);
     const last=i+chunk>=u8.length?1:0;
-    out.push(last,chunk&255,chunk>>8&255,~chunk&255,(~chunk>>8)&255);
+    out.push(last,chunk&255,chunk>>8&255,(~chunk)&255,(~chunk>>8)&255);
     for(let j=0;j<chunk;j++)out.push(u8[i+j]);
     i+=chunk;
   }
@@ -181,10 +191,11 @@ function eachCharacter(s,fn){
   let n=0;
   for(const id of Object.keys(s.characters)){
     const c=s.characters[id];
-    if(c&&typeof c==='object'){fn(c);n++}
+    if(c&&typeof c==='object'){fn(c,id);n++}
   }
   return n;
 }
+function clonar(o){return o==null?o:JSON.parse(JSON.stringify(o))}
 
 /* ---------- trucos ---------- */
 function zeroRestriction(entry,log){
@@ -201,19 +212,19 @@ function acceptEverything(s,log){
   let n=0;
   eachCharacter(s,c=>{
     const lat=c.latitude;if(!lat)return;
-    const walk=(obj,label)=>{
+    const walk=(obj)=>{
       if(!obj||typeof obj!=='object')return;
       for(const k of Object.keys(obj)){
         const e=obj[k];
         if(e&&typeof e==='object'){
           if('restriction'in e||'encouragement'in e){if(zeroRestriction(e)){n++;log(' · '+k+': restricción → 0')}}
-          else walk(e,label+'.'+k);
+          else walk(e);
         }
       }
     };
-    walk(lat.byCategory,'byCategory');
-    walk(lat.marital,'marital');
-    walk(lat.byPatron,'byPatron');
+    walk(lat.byCategory);
+    walk(lat.marital);
+    walk(lat.byPatron);
   });
   return n;
 }
@@ -233,10 +244,11 @@ function applyCheats(st,opts,log){
     }
     if(opts.arousal&&c.stats&&c.stats.arousal!==100){c.stats.arousal=100;changes.push((c.name||c.id)+': excitación 100')}
     if(opts.atributos&&c.attributes){
+      let m=0;
       for(const k of Object.keys(c.attributes)){
-        if(typeof c.attributes[k]==='number'&&c.attributes[k]!==100){c.attributes[k]=100}
+        if(typeof c.attributes[k]==='number'&&c.attributes[k]!==100){c.attributes[k]=100;m++}
       }
-      changes.push((c.name||c.id)+': atributos a 100');
+      if(m)changes.push((c.name||c.id)+': '+m+' atributos a 100');
     }
     if(opts.confianza&&c.relationship&&c.relationship.trust!==100){c.relationship.trust=100;changes.push((c.name||c.id)+': confianza 100')}
     if(opts.recuerdos&&Array.isArray(c.moments)){
@@ -264,48 +276,138 @@ function applyCheats(st,opts,log){
   if(opts.sinFatiga&&s.player){
     if(s.player.fatigue){s.player.fatigue=0;changes.push('jugador: fatiga 0')}
     if(s.player.stats){
+      let m=0;
       for(const k of Object.keys(s.player.stats)){
-        if(typeof s.player.stats[k]==='number')s.player.stats[k]=100;
+        if(typeof s.player.stats[k]==='number'&&s.player.stats[k]!==100){s.player.stats[k]=100;m++}
       }
-      changes.push('jugador: stats a 100');
+      if(m)changes.push('jugador: '+m+' stats a 100');
     }
   }
   return changes;
+}
+
+/* ---------- temporales: instantánea al activar, restauración al desactivar ---------- */
+const TEMPORALES=['stats','arousal','recuerdos','animo','sinFatiga','acepta'];
+const NOMBRE_OPT={stats:'Energía/Ánimo',arousal:'Excitación',recuerdos:'Recuerdos',animo:'Fastidio/Volatilidad',sinFatiga:'Fatiga/stats del jugador',acepta:'Acepta todo (restricciones)'};
+let SNAPS={};
+function capturarSnap(s,opt){
+  const snap={chars:{}};
+  eachCharacter(s,(c,id)=>{
+    if(opt==='stats')snap.chars[id]={energy:c.stats?c.stats.energy:null,mood:c.stats?c.stats.mood:null};
+    else if(opt==='arousal')snap.chars[id]={arousal:c.stats?c.stats.arousal:null};
+    else if(opt==='recuerdos')snap.chars[id]={moments:clonar(c.moments)};
+    else if(opt==='animo')snap.chars[id]={annoyance:c.annoyance,volatility:c.volatility};
+    else if(opt==='acepta')snap.chars[id]={lat:clonar(c.latitude)};
+  });
+  if(opt==='sinFatiga'&&s.player)snap.player={fatigue:s.player.fatigue,stats:clonar(s.player.stats)};
+  return snap;
+}
+function restaurarOpt(s,opt,changes){
+  const snap=SNAPS[opt];if(!snap)return;
+  eachCharacter(s,(c,id)=>{
+    const d=snap.chars&&snap.chars[id];if(!d)return;
+    if(opt==='stats'&&c.stats){
+      if(d.energy!=null)c.stats.energy=d.energy;
+      if(d.mood!=null)c.stats.mood=d.mood;
+    }else if(opt==='arousal'&&c.stats){
+      if(d.arousal!=null)c.stats.arousal=d.arousal;
+    }else if(opt==='recuerdos'){
+      if(d.moments)c.moments=d.moments;
+    }else if(opt==='animo'){
+      if(d.annoyance!=null)c.annoyance=d.annoyance;
+      if(d.volatility!=null)c.volatility=d.volatility;
+    }else if(opt==='acepta'){
+      if(d.lat)c.latitude=d.lat;
+    }
+  });
+  if(opt==='sinFatiga'&&snap.player&&s.player){
+    s.player.fatigue=snap.player.fatigue;
+    if(snap.player.stats)s.player.stats=snap.player.stats;
+  }
+  delete SNAPS[opt];
+  changes.push(NOMBRE_OPT[opt]+': restaurado al estado previo');
 }
 
 /* ---------- UI ---------- */
 const $=id=>document.getElementById(id);
 const logEl=$('log');
 function log(msg){logEl.textContent=msg+'\n'+logEl.textContent}
-let CURRENT={raw:null,compressed:false,st:null};
+let CURRENT={key:null,raw:null,compressed:false,st:null};
 
-function leerSave(){
-  let raw=null;
-  try{raw=localStorage.getItem(KEY)}catch(e){return{err:'Este navegador no comparte localStorage con el juego (ábrela como archivo local en la misma carpeta, o desde el mismo origen).'}}
-  return{raw};
+function etiquetaSave(s,k){
+  const c=s.characters&&s.characters[s.primaryCharacterId];
+  let t='Día '+(s.day??'?')+' · Oro '+(s.economy?s.economy.gold:'?');
+  if(c&&c.name)t+=' · '+c.name;
+  return k+' — '+t;
+}
+async function escanear(){
+  const el=$('estado'),diag=$('diag'),sel=$('selSave');
+  let keys;
+  try{keys=Object.keys(localStorage)}
+  catch(e){
+    el.innerHTML='<span class="bad">Este navegador bloquea el localStorage para esta página (algunos navegadores lo hacen con archivos locales). Prueba con Chrome/Edge/Firefox recientes abriendo el archivo con doble clic.</span>';
+    return;
+  }
+  const cand=[];
+  for(const k of keys){
+    let v=null;try{v=localStorage.getItem(k)}catch(e){continue}
+    if(!v||v.length<10)continue;
+    try{
+      const{json,compressed}=await decodeSave(v);
+      const st=JSON.parse(json);
+      const s=gameState(st);
+      if(!s)continue;
+      cand.push({k,compressed,st,label:etiquetaSave(s,k)});
+    }catch(e){/* no es un save */}
+  }
+  cand.sort((a,b)=>(a.k===KEY?0:1)-(b.k===KEY?0:1));
+  let d='Origen de esta página: '+location.href+' · '+keys.length+' clave(s) en el localStorage · '+cand.length+' guardado(s) del juego.';
+  if(!cand.length){
+    el.innerHTML='<span class="bad">No he encontrado ningún guardado del juego en este navegador.</span>';
+    if(keys.length)d+='\nClaves visibles: '+keys.map(k=>k+' ('+localStorage.getItem(k).length+' car.)').join(', ');
+    d+='\n\nEl entrenador solo comparte almacenamiento con el juego si ambos se abren desde el MISMO origen:'+
+       '\n· Si abres el juego con doble clic (archivo local), abre entrenador.html igual: mismo navegador, misma carpeta.'+
+       '\n· Si el juego está en un servidor o puerto (http://localhost:XXXX), el entrenador debe abrirse desde ese mismo servidor y puerto.'+
+       '\n· Mismo navegador y mismo perfil. Juega al menos hasta el primer autoguardado.';
+    diag.textContent=d;
+    return;
+  }
+  diag.textContent=d;
+  sel.style.display='';
+  sel.innerHTML='';
+  for(const c of cand){
+    const op=document.createElement('option');
+    op.value=c.k;op.textContent=c.label;
+    sel.appendChild(op);
+  }
+  $('btnRefrescar').disabled=false;
+  await detectar();
 }
 async function detectar(){
-  const{raw,err}=leerSave();
+  const k=$('selSave').value||KEY;
+  let raw=null;
+  try{raw=localStorage.getItem(k)}catch(e){}
   const el=$('estado');
-  if(err){el.innerHTML='<span class="bad">'+err+'</span>';return}
   if(!raw){el.innerHTML='<span class="bad">No hay guardado del juego en este navegador. Juega y deja que autoguarde primero.</span>';return}
   try{
     const{json,compressed}=await decodeSave(raw);
     const st=JSON.parse(json);
     const s=gameState(st);
     if(!s)throw new Error('estructura desconocida');
-    CURRENT={raw,compressed,st};
+    const same=CURRENT.key===k;
+    CURRENT={key:k,raw,compressed,st};
+    if(!same)SNAPS={}; /* save distinto: las instantáneas previas ya no aplican */
     const c=s.characters&&s.characters[s.primaryCharacterId];
     const bits=[];
     bits.push('Día <b>'+(s.day??'?')+'</b> · Oro <b>'+(s.economy?s.economy.gold:'?')+'</b> · Deuda <b>'+(s.economy?s.economy.debt:'?')+'</b>');
     if(c)bits.push((c.name||c.id)+' — energía <b>'+c.stats?.energy+'</b> · ánimo <b>'+c.stats?.mood+'</b> · excitación <b>'+c.stats?.arousal+'</b> · confianza <b>'+(c.relationship?.trust??'?')+'</b>');
     el.innerHTML='<span class="ok">✔ Partida encontrada</span> ('+(compressed?'comprimida':'sin comprimir')+')<br>'+bits.join('<br>');
-    $('btnAplicar').disabled=false;$('btnRefrescar').disabled=false;
+    $('btnAplicar').disabled=false;
   }catch(e){
     el.innerHTML='<span class="bad">No se pudo leer el guardado: '+e.message+'</span>';
   }
 }
-async function aplicar(){
+async function aplicar(auto){
   if(!CURRENT.st){await detectar();if(!CURRENT.st)return}
   const opts={
     oro:$('chkOro').checked?Math.max(0,Math.floor(+$('oro').value||0)):null,
@@ -319,20 +421,37 @@ async function aplicar(){
     animo:$('chkAnimo').checked,
     acepta:$('chkAcepta').checked,
   };
+  const s=gameState(CURRENT.st);
+  if(!s){log('El save no tiene la estructura esperada.');return}
   const cambios=[];
+  /* 1) desmarcadas ahora: restaurar su instantánea */
+  for(const opt of TEMPORALES){
+    if(!opts[opt]&&SNAPS[opt])restaurarOpt(s,opt,cambios);
+  }
+  /* 2) recién marcadas: capturar el estado previo ANTES de tocar nada */
+  for(const opt of TEMPORALES){
+    if(opts[opt]&&!SNAPS[opt])SNAPS[opt]=capturarSnap(s,opt);
+  }
   try{
     const before=JSON.stringify(CURRENT.st);
     const changes=applyCheats(CURRENT.st,opts,m=>cambios.push(m));
     const after=JSON.stringify(CURRENT.st);
-    if(before===after){log('['+new Date().toLocaleTimeString()+'] Sin nada que cambiar (ya estaba aplicado).');return}
+    if(before===after&&!cambios.length){
+      if(!auto)log('['+new Date().toLocaleTimeString()+'] Sin nada que cambiar (ya estaba aplicado).');
+      return;
+    }
     const raw2=await encodeSave(JSON.stringify(CURRENT.st),CURRENT.compressed);
-    localStorage.setItem(KEY,raw2);
+    localStorage.setItem(CURRENT.key,raw2);
     CURRENT.raw=raw2;
-    log('['+new Date().toLocaleTimeString()+'] ✔ Guardado modificado y escrito:\n  '+changes.join('\n  '));
+    log('['+new Date().toLocaleTimeString()+'] ✔ '+(cambios.length?'Guardado modificado y escrito:\n  '+cambios.join('\n  '):'Sin cambios de valores.'));
     await detectar();
   }catch(e){
     log('['+new Date().toLocaleTimeString()+'] ✖ ERROR: '+e.message+(e.stack?'\n'+e.stack.split('\n')[1]:''));
   }
+}
+/* los temporales reaccionan al momento: marcar aplica, desmarcar restaura */
+for(const id of ['chkStats','chkArousal','chkRecuerdos','chkAnimo','chkFatiga','chkAcepta']){
+  $(id).addEventListener('change',()=>aplicar(false));
 }
 /* vigilancia en vivo: si el juego autoguarda, reaplicar */
 let vivoTimer=null,lastRaw=null;
@@ -340,14 +459,15 @@ function vigilar(){
   if($('chkVivo').checked){
     lastRaw=null;
     vivoTimer=setInterval(async()=>{
-      const{raw}=leerSave();
+      if(!CURRENT.key)return;
+      let raw=null;try{raw=localStorage.getItem(CURRENT.key)}catch(e){return}
       if(!raw)return;
       if(raw!==lastRaw){
         lastRaw=raw;
         CURRENT.raw=raw;
         try{CURRENT.st=JSON.parse((await decodeSave(raw)).json)}catch(e){return}
-        await aplicar();
-        lastRaw=localStorage.getItem(KEY);
+        await aplicar(true);
+        lastRaw=localStorage.getItem(CURRENT.key);
       }
     },3000);
     log('Vigilancia en vivo ACTIVADA.');
@@ -356,14 +476,16 @@ function vigilar(){
     log('Vigilancia en vivo desactivada.');
   }
 }
-try{window.addEventListener('storage',e=>{if(e.key===KEY&&$('chkVivo').checked)log('El juego ha escrito el guardado; la vigilancia lo reaplicará en unos segundos.')})}catch(e){}
+try{window.addEventListener('storage',e=>{if(e.key===CURRENT.key&&$('chkVivo').checked)log('El juego ha escrito el guardado; la vigilancia lo reaplicará en unos segundos.')})}catch(e){}
 
-$('btnBuscar').addEventListener('click',detectar);
-$('btnRefrescar').addEventListener('click',detectar);
-$('btnAplicar').addEventListener('click',aplicar);
+$('btnBuscar').addEventListener('click',escanear);
+$('btnRefrescar').addEventListener('click',escanear);
+$('selSave').addEventListener('change',detectar);
+$('btnAplicar').addEventListener('click',()=>aplicar(false));
 $('chkVivo').addEventListener('change',vigilar);
 $('btnExport').addEventListener('click',async()=>{
-  const{raw}=leerSave();
+  if(!CURRENT.key){alert('No hay guardado.');return}
+  const raw=localStorage.getItem(CURRENT.key);
   if(!raw){alert('No hay guardado.');return}
   const{json}=await decodeSave(raw);
   const a=document.createElement('a');
@@ -374,13 +496,14 @@ $('fImport').addEventListener('change',async ev=>{
   const f=ev.target.files[0];if(!f)return;
   const json=await f.text();
   JSON.parse(json);
-  const{compressed}=CURRENT.compressed!=null?CURRENT:{compressed:true};
+  const key=CURRENT.key||KEY;
+  const compressed=CURRENT.compressed!=null?CURRENT.compressed:true;
   const raw2=await encodeSave(json,compressed);
-  localStorage.setItem(KEY,raw2);
-  log('Save importado y escrito.');
-  await detectar();
+  localStorage.setItem(key,raw2);
+  log('Save importado y escrito en '+key+'.');
+  await escanear();
 });
-detectar();
+escanear();
 </script>
 </body>
 </html>
