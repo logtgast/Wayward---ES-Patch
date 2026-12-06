@@ -286,3 +286,36 @@ ritmo de cambio...) y cada campo es una tarjeta con etiqueta, ayuda breve
 (sacada de la enciclopedia: que significa ese numero y que efecto tiene) y
 rangos sugeridos (min/max en el input). Mismos IDs y comportamiento: la
 bateria completa de tests sigue en verde con 0 errores.
+
+## El resto de la pantalla de estadisticas (margen, deriva, bolsa...)
+
+Rastreado en el codigo del juego de donde sale cada linea de las pantallas de
+estadisticas, para separar guardado (editable) de calculado:
+
+- Su bolsa (purse): GUARDADO por chica; ahora etiquetado y explicable en el
+  modificador (se llena con sus propinas).
+- Acostumbrada (conditioning): GUARDADO por parte del cuerpo; nuevo grupo
+  «Acostumbrada (cuerpo)» con rango 0-100: cuanto mas, menos dolor y mas
+  aguante en esa parte.
+- Lo que elegiste al crearla (picks): GUARDADO; ya no se omite, aparece como
+  grupo editable.
+- Tu (protagonista): nuevo objetivo en el desplegable del modificador; edita
+  tus stats, fatiga, historial de tono y demas campos del jugador.
+- Registros de patronos (patronRecords): nuevo objetivo (via JSON avanzado);
+  es de donde sale la Deriva.
+
+CALCULADOS, no editables directamente (se mueven editando sus fuentes):
+- Margen = lectura agregada de la latitud (restricciones/animo por acto):
+  se controla con las opciones de permisos del entrenador.
+- Deriva = patronRecords + confianza + deseo - rencor.
+- Atraccion = encanto + atuendo + fama (getAllure).
+- Sufriendo y Ya ha tenido bastante = saciedad/dolor calculados (pd):
+  se controlan con Sin saciedad, lastOrgasmSlot, soreness, etc.
+- Impulsos (anhelo, deseo, social, seguridad, orgullo, finanzas, aprobacion)
+  = calculados desde el estado general.
+- Tu tono reciente = historial de tonos del jugador (playerToneHistory,
+  editable desde el objetivo protagonista).
+
+Verificado en jsdom: editar la fatiga del protagonista via formulario,
+visibilidad de purse/conditioning en la ficha de la chica, y la bateria
+completa en verde con 0 errores.
