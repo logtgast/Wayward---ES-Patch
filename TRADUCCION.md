@@ -270,3 +270,19 @@ Verificado en jsdom (save de ~980 KB, 12 chicas): cargar campos, cambiar un
 atributo por formulario y aplicarlo en vivo (77, con los demas atributos
 intactos), renombrar por texto, y reemplazar latentTraits por el editor
 JSON; bateria completa en verde con 0 errores.
+
+## Interfaz renovada del entrenador
+
+Rediseño completo de entrenador.html a peticion del usuario: menos posiciones
+brutas y mas apartados explicados, usando como fuente las descripciones de la
+enciclopedia del propio juego. Estructura en 5 PASOS numerados (Conectar,
+Trucos, Aplicar, Modificador manual, Copia de seguridad), cada uno con su
+descripcion. Los trucos van en bloques plegables (Dinero / Cuerpo y animo /
+Relacion y sentimientos / Permisos) y cada casilla tiene nombre claro, badge
+temporal/permanente y una explicacion de que toca dentro del juego. El
+modificador manual ahora renderiza grupos con descripcion de la enciclopedia
+(stats, atributos, afinidades −2…+2, dolor muscular por zonas, embriaguez,
+ritmo de cambio...) y cada campo es una tarjeta con etiqueta, ayuda breve
+(sacada de la enciclopedia: que significa ese numero y que efecto tiene) y
+rangos sugeridos (min/max en el input). Mismos IDs y comportamiento: la
+bateria completa de tests sigue en verde con 0 errores.

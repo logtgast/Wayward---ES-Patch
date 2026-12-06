@@ -7,38 +7,73 @@
 <style>
   :root{color-scheme:dark}
   *{box-sizing:border-box}
-  body{background:#1c1917;color:#e7e5e4;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;margin:0;padding:24px;max-width:880px;margin-inline:auto}
-  h1{font-size:22px;margin:0 0 4px}
-  h2{font-size:16px;margin:0 0 8px;color:#d6d3d1}
-  .sub{color:#a8a29e;font-size:13px;margin-bottom:20px}
-  section{background:#292524;border:1px solid #44403c;border-radius:10px;padding:14px 16px;margin-bottom:14px}
-  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
-  button{background:#57534e;border:1px solid #78716c;color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}
+  body{background:#171412;color:#e7e5e4;font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif;margin:0;padding:24px 18px 60px;max-width:920px;margin-inline:auto}
+  h1{font-size:24px;margin:0 0 2px;color:#fbbf24}
+  h1 .v{font-size:12px;color:#a8a29e;font-weight:400;margin-left:8px}
+  .sub{color:#a8a29e;font-size:13.5px;margin-bottom:22px;max-width:75ch}
+  section{background:#221e1b;border:1px solid #44403c;border-radius:14px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 0 #0006 inset}
+  .titulo{display:flex;align-items:baseline;gap:10px;margin:0 0 4px}
+  .titulo h2{font-size:17px;margin:0;color:#fcd34d;font-weight:650}
+  .titulo .num{font-size:12px;color:#78716c;font-weight:600;letter-spacing:.5px}
+  .desc{color:#a8a29e;font-size:13px;margin:0 0 12px;max-width:78ch}
+  .bloque{background:#292524;border:1px solid #44403c;border-radius:10px;padding:12px 14px;margin:10px 0}
+  .bloque summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;font-weight:600;color:#d6d3d1;user-select:none}
+  .bloque summary::-webkit-details-marker{display:none}
+  .bloque summary:hover{color:#fff}
+  .bloque summary .flecha{color:#78716c;font-size:12px;transition:transform .15s}
+  .bloque[open] summary .flecha{transform:rotate(90deg)}
+  .bloque .gd{color:#a8a29e;font-size:12.5px;margin:8px 0 4px}
+  .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start;margin:8px 0}
+  .opt{display:flex;gap:9px;align-items:flex-start;flex:1 1 340px;max-width:100%;padding:8px 10px;background:#1c1917;border:1px solid #3c3733;border-radius:9px;cursor:pointer}
+  .opt:hover{border-color:#57534e}
+  .opt input[type=checkbox]{width:17px;height:17px;accent-color:#9f1239;margin-top:2px;flex:none;cursor:pointer}
+  .opt .txt{display:flex;flex-direction:column;gap:1px}
+  .opt .txt b{font-weight:600;font-size:14px;color:#e7e5e4}
+  .opt .txt small{color:#a8a29e;font-size:12px;line-height:1.45}
+  .opt .txt .linea{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{background:#57534e;border:1px solid #78716c;color:#fff;border-radius:9px;padding:9px 15px;cursor:pointer;font-size:14px}
   button:hover{background:#6b6560}
   button.primary{background:#9f1239;border-color:#be123c}
   button.primary:hover{background:#be123c}
   button:disabled{opacity:.45;cursor:not-allowed}
-  input[type=number]{background:#1c1917;border:1px solid #57534e;color:#fff;border-radius:6px;padding:7px 10px;width:130px;font-size:14px}
-  input[type=checkbox]{width:16px;height:16px;accent-color:#9f1239}
-  label.chk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
-  select{background:#1c1917;border:1px solid #57534e;color:#fff;border-radius:6px;padding:7px 10px;font-size:13px;max-width:100%}
+  input[type=number],input[type=text]{background:#1c1917;border:1px solid #57534e;color:#fff;border-radius:7px;padding:7px 10px;width:120px;font-size:14px}
+  input:focus{outline:2px solid #9f123955;border-color:#be123c}
+  select{background:#1c1917;border:1px solid #57534e;color:#fff;border-radius:7px;padding:8px 10px;font-size:13.5px;max-width:100%}
   #estado{font-size:14px}
   #estado b{color:#fbbf24}
   .ok{color:#4ade80}.bad{color:#f87171}.dim{color:#a8a29e}
-  .tag{font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+  .tag{font-size:10.5px;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:1px;font-weight:600;letter-spacing:.3px}
   .tmp{background:#78350f;color:#fcd34d}
   .per{background:#14532d;color:#86efac}
-  .log{font-size:12.5px;color:#d6d3d1;background:#1c1917;border-radius:6px;padding:8px 10px;max-height:180px;overflow:auto;margin-top:8px;white-space:pre-wrap}
+  .log{font-size:12.5px;color:#d6d3d1;background:#171412;border-radius:8px;padding:10px 12px;max-height:200px;overflow:auto;margin-top:10px;white-space:pre-wrap;border:1px solid #3c3733}
   kbd{background:#44403c;border-radius:4px;padding:1px 6px;font-size:12px}
-  .note{font-size:13px;color:#a8a29e;margin-top:8px;white-space:pre-line}
+  .note{font-size:12.5px;color:#a8a29e;margin-top:8px;white-space:pre-line}
+  /* modificador */
+  .mgrupo{margin:14px 0 2px;border-left:3px solid #78716c;padding-left:10px}
+  .mgrupo h3{margin:0;font-size:14.5px;color:#fcd34d}
+  .mgrupo p{margin:2px 0 0;font-size:12px;color:#a8a29e}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:6px;margin:8px 0 4px}
+  .mfield{display:flex;flex-direction:column;gap:2px;background:#1c1917;border:1px solid #3c3733;border-radius:8px;padding:7px 9px}
+  .mfield:hover{border-color:#57534e}
+  .mfield .fila{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .mfield label{font-size:13px;color:#d6d3d1;cursor:help}
+  .mfield small{font-size:11px;color:#78716c;line-height:1.35;display:block}
+  .mfield input{width:92px;padding:5px 8px;font-size:13px;text-align:right}
+  details.json{margin-top:12px}
+  details.json summary{cursor:pointer;color:#a8a29e;font-size:13.5px}
+  details.json textarea{width:100%;min-height:220px;background:#171412;color:#e7e5e4;border:1px solid #57534e;border-radius:8px;padding:9px;font:12.5px/1.45 ui-monospace,monospace;margin-top:8px}
+  .pasos{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+  .pasos .paso{background:#1c1917;border:1px solid #3c3733;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#d6d3d1}
+  .pasos .paso b{color:#fcd34d}
 </style>
 </head>
 <body>
-<h1>Wayward — Entrenador de partida</h1>
-<div class="sub">Archivo independiente que modifica la partida en vivo. Lo ideal: abre el juego, pulsa su botón <b>🎮 Entrenador</b> (abajo a la izquierda) y se conectarán directamente, aunque el navegador aísle el almacenamiento local. También puedes abrir este archivo junto al juego y pulsar «Conectar con el juego».</div>
+<h1>Wayward — Entrenador de partida <span class="v">funciona con el juego abierto, sin recargar</span></h1>
+<div class="sub">Archivo independiente que modifica tu partida <b>en vivo</b>: abres el juego, pulsas su botón <b>🎮 Entrenador</b> (abajo a la izquierda) y ambos se conectan solos, aunque el navegador aísle el almacenamiento local. También puedes abrir este archivo junto al juego y usar «Conectar con el juego». Nada de lo que hagas aquí recarga la página del juego ni rompe tu progreso.</div>
 
 <section>
-  <h2>1 · Partida detectada</h2>
+  <div class="titulo"><span class="num">PASO 1</span><h2>📱 Conectar con tu partida</h2></div>
+  <p class="desc">Detecta la partida abierta en el navegador. Si ves tu partida aquí, todo lo demás funciona sobre ella <b>al instante</b>.</p>
   <div id="estado">Buscando partida…</div>
   <div class="row">
     <button id="btnConectar" class="primary">🔌 Conectar con el juego</button>
@@ -53,67 +88,82 @@
 </section>
 
 <section>
-  <h2>2 · Trucos <span class="dim" style="font-size:12px">( <span class="tag tmp">temporal</span> = se mantiene mientras esté marcado y se restaura al quitarlo · <span class="tag per">permanente</span> = se queda escrito en el save )</span></h2>
+  <div class="titulo"><span class="num">PASO 2</span><h2>🎛 Trucos</h2></div>
+  <p class="desc">Marca lo que quieras y pulsa <b>APLICAR</b> (paso 3). Cada opción explica qué toca dentro del juego.<br><span class="tag tmp">temporal</span> se mantiene mientras esté marcado y, al desmarcarlo, la chica recupera <b>exactamente</b> lo que tenía antes. <span class="tag per">permanente</span> se queda escrito en el guardado para siempre.</p>
 
-  <h2 style="margin-top:10px">💰 Dinero <span class="tag per">permanente</span></h2>
-  <div class="row">
-    <label class="chk"><input type="checkbox" id="chkOro"></label>
-    <span>Oro =</span><input type="number" id="oro" value="999999" min="0" step="1000">
-    <label class="chk"><input type="checkbox" id="chkDeuda"> Quitar la deuda (préstamo)</label>
-  </div>
+  <details class="bloque" open><summary><span class="flecha">▶</span>💰 Dinero de la casa <span class="tag per">permanente</span></summary>
+    <p class="gd">El oro de la taberna y el préstamo del alquiler. Se queda escrito en el save.</p>
+    <div class="row">
+      <label class="opt"><input type="checkbox" id="chkOro"><span class="txt"><span class="linea"><b>Oro =</b> <input type="number" id="oro" value="999999" min="0" step="1000"></span><small>Pone la bolsa de la casa a la cantidad que escribas.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkDeuda"><span class="txt"><b>Quitar la deuda</b><small>Apaga el préstamo: el alquiler vencido deja de agobiar.</small></span></label>
+    </div>
+  </details>
 
-  <h2 style="margin-top:14px">📊 Stats del personaje</h2>
-  <div class="row">
-    <label class="chk"><input type="checkbox" id="chkStats"> Energía / Ánimo al 100<span class="tag tmp">temporal</span></label>
-    <label class="chk"><input type="checkbox" id="chkArousal"> Excitación al 100<span class="tag tmp">temporal</span></label>
-    <label class="chk"><input type="checkbox" id="chkAtrib"> Todos los atributos al 100<span class="tag per">permanente</span></label>
-    <label class="chk"><input type="checkbox" id="chkFatiga"> Jugador sin fatiga y stats al 100<span class="tag tmp">temporal</span></label>
-  </div>
-  <div class="note">Los temporales no bajan mientras estén marcados (se reaplican con cada autoguardado) y al desmarcarlos la chica recupera los valores que tenía antes de activarlos.</div>
+  <details class="bloque" open><summary><span class="flecha">▶</span>📊 Cuerpo y ánimo de ella</summary>
+    <p class="gd">Su estado de hoy: cuánta energía le queda, cómo se siente por dentro, qué tan caliente está.</p>
+    <div class="row">
+      <label class="opt"><input type="checkbox" id="chkStats"><span class="txt"><b>Energía y ánimo al 100</b><span class="tag tmp">temporal</span><small>Energía (cuánto le queda esta noche) y ánimo (cómo se siente por dentro) fijados al máximo. No bajan mientras esté marcado.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkArousal"><span class="txt"><b>Excitación al 100</b><span class="tag tmp">temporal</span><small>Qué tan excitada está ahora mismo. Es uno de los mayores sumandos a la hora de aceptar algo.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkAtrib"><span class="txt"><b>Todos los atributos a 100</b><span class="tag per">permanente</span><small>Sus doce cualidades de nacimiento: Fuerza, Destreza, Vigor, Ingenio, Entereza, Encanto, Honestidad, Lúbido, Lealtad, Prudencia, Apertura y Temple. Se queda escrito.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkFatiga"><span class="txt"><b>Tú sin fatiga y al 100</b><span class="tag tmp">temporal</span><small>Tus stats y tu fatiga de protagonista mientras esté marcado.</small></span></label>
+    </div>
+  </details>
 
-  <h2 style="margin-top:14px">💌 Sentimientos y humor</h2>
-  <div class="row">
-    <label class="chk"><input type="checkbox" id="chkConfianza"> Confianza = <input type="number" id="conf" value="100" min="0" max="100" style="width:4.5em"> <span class="tag per">permanente</span></label>
-    <label class="chk"><input type="checkbox" id="chkRecuerdos"> Recuerdos negativos → contentos e intensos<span class="tag tmp">temporal</span></label>
-    <label class="chk"><input type="checkbox" id="chkAnimo"> Fastidio y volatilidad a 0<span class="tag tmp">temporal</span></label>
-  </div>
+  <details class="bloque"><summary><span class="flecha">▶</span>💗 Relación y sentimientos</summary>
+    <p class="gd">Lo que siente por ti y lo que le dejaron los días anteriores.</p>
+    <div class="row">
+      <label class="opt"><input type="checkbox" id="chkConfianza"><span class="txt"><span class="linea"><b>Confianza en ti =</b> <input type="number" id="conf" value="100" min="0" max="100" style="width:4.5em"></span><span class="tag per">permanente</span><small>Cuánto confía en ti (0–100). Escríbelo a tu gusto; se queda escrito en el save.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkRecuerdos"><span class="txt"><b>Sus recuerdos malos se endulzan</b><span class="tag tmp">temporal</span><small>Los momentos de miedo, rabia, vergüenza o humillación se vuelven contentos e intensos, y se borra la marca de «forzado». Lo que siente y hacia quién se recalcula a partir de aquí.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkAnimo"><span class="txt"><b>Fastidio y volatilidad a 0</b><span class="tag tmp">temporal</span><small>Fastidio = manoseo no deseado acumulado esta noche. Volatilidad = lo mucho que puede variar su humor de un día para otro.</small></span></label>
+    </div>
+  </details>
 
-  <h2 style="margin-top:14px">🔓 Acepta todo sin titubear <span class="tag tmp">temporal</span></h2>
-  <div class="row">
-    <label class="chk"><input type="checkbox" id="chkAcepta"> Todas las restricciones a 0 y ánimo favorable en todas las categorías (aunque estuvieran altísimas)</label>
-    <label class="chk"><input type="checkbox" id="chkSinRestric"> Solo restricciones a 0 (sin tocar su ánimo)<span class="tag tmp">temporal</span></label>
-    <label class="chk"><input type="checkbox" id="chkAnimoFav"> Solo ánimo favorable en todas las categorías (sin tocar restricciones)<span class="tag tmp">temporal</span></label>
-    <label class="chk"><input type="checkbox" id="chkSinSated"> Sin saciedad: olvida el cansancio/resentimiento sexual (acepta sin titubear aunque esté «saciada»)<span class="tag tmp">temporal</span></label>
-  </div>
-  <div class="note">Afecta a todos los personajes del guardado y también a las restricciones por cliente (byPatron) y conyugales (marital). Al desmarcarlo se restauran las restricciones que hubiera antes de activarlo.</div>
-</section>
-
-<section>
-  <h2>3 · Aplicar</h2>
-  <div class="row">
-    <button class="primary" id="btnAplicar" disabled>APLICAR Y GUARDAR EN EL JUEGO</button>
-    <label class="chk"><input type="checkbox" id="chkVivo"> Vigilancia en vivo (mantiene los trucos activos cada 3 s, sin recargar)</label>
-  </div>
-  <div id="log" class="log">Sin cambios todavía.</div>
-  <div class="note"><b>Cómo verlo dentro del juego:</b> los cambios se escriben en el guardado del navegador. Con el juego abierto, entra al menú (<kbd>☰</kbd>) → <b>Cargar partida</b>, o recarga la página del juego. Con la vigilancia activada, el entrenador reaplica los trucos cada vez que el juego autoguarda (así los stats temporales no bajan nunca).</div>
-</section>
-
-<section>
-  <h2>4 · Modificador manual <span class="dim" style="font-size:12px">(edita cualquier campo guardado de cada chica: stats, atributos, afinidades, inclinación, relación, cuerpo… los «impulsos» del juego se recalculan solos a partir de esto)</span></h2>
-  <div class="row">
-    <select id="selModChar"></select>
-    <button id="btnModCargar">Cargar campos</button>
-    <button id="btnModAplicar" class="primary">APLICAR CAMBIOS</button>
-  </div>
-  <div id="modForm"></div>
-  <details style="margin-top:10px"><summary style="cursor:pointer;color:#a8a29e">JSON avanzado: objeto completo de la chica (para listas y campos raros)</summary>
-    <textarea id="modJson" spellcheck="false" style="width:100%;min-height:220px;background:#1c1917;color:#e7e5e4;border:1px solid #57534e;border-radius:6px;padding:8px;font:12.5px/1.4 ui-monospace,monospace;margin-top:6px"></textarea>
-    <div class="row"><button id="btnModJson">Sobrescribir con este JSON</button><span class="dim" style="font-size:12px">reemplaza el objeto entero de la chica; haz una copia de seguridad antes</span></div>
+  <details class="bloque"><summary><span class="flecha">▶</span>🔓 Permisos: lo que cree que quieres</summary>
+    <p class="gd">Su lectura de lo que le permites hacer con otros hombres, acto por acto. Aquí es donde «acepta sin titubear» se hace realidad.</p>
+    <div class="row">
+      <label class="opt"><input type="checkbox" id="chkAcepta"><span class="txt"><b>Acepta todo sin titubear</b><span class="tag tmp">temporal</span><small>Todas las restricciones (lo que cree que le prohibes) a 0 y su ánimo hacia cada acto favorable, en todas las categorías, lo conyugal y lo por cliente — aunque estuvieran altísimas.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkSinRestric"><span class="txt"><b>Solo quitar restricciones</b><span class="tag tmp">temporal</span><small>Anula lo que cree que le prohibes sin tocar lo que le gusta o le desagrada de cada acto.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkAnimoFav"><span class="txt"><b>Solo ánimo favorable</b><span class="tag tmp">temporal</span><small>Pone su ánimo hacia cada acto a 100 (le animas tú) sin tocar las restricciones.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkSinSated"><span class="txt"><b>Sin saciedad (acepta aunque esté «saciada»)</b><span class="tag tmp">temporal</span><small>El gran freno oculto: cuando ya se corrió, está agotada o le duele, su cuerpo dice no aunque las reglas digan sí. Esto hace que olvide corridas recientes, cansancio sexual y dolor.</small></span></label>
+    </div>
+    <p class="note">Al desmarcar cualquiera de estas cuatro, se restaura <b>exactamente</b> lo que había antes de activarla.</p>
   </details>
 </section>
 
 <section>
-  <h2>5 · Copia de seguridad</h2>
+  <div class="titulo"><span class="num">PASO 3</span><h2>⚡ Aplicar</h2></div>
+  <p class="desc">Los cambios se aplican <b>al instante en el juego abierto</b> (sin recargar, sin parpadeo, sin perder nada de lo que llevas jugado).</p>
+  <div class="row">
+    <button class="primary" id="btnAplicar" disabled>APLICAR Y GUARDAR EN EL JUEGO</button>
+    <label class="opt" style="flex:1 1 420px"><input type="checkbox" id="chkVivo"><span class="txt"><b>Vigilancia en vivo</b><small>Mientras esté marcada, reaplica tus trucos cada 3 segundos por si el juego autoguarda: los valores temporales no bajan nunca. Desmárcala para dejar de vigilar.</small></span></label>
+  </div>
+  <div id="log" class="log">Sin cambios todavía.</div>
+</section>
+
+<section>
+  <div class="titulo"><span class="num">PASO 4</span><h2>🛠 Modificador manual</h2></div>
+  <p class="desc">Edición a mano de <b>todos</b> los campos guardados de cada chica — como abrir su ficha completa, pero editable. Los «impulsos» del juego (anhelo, deseo, social, seguridad…) son calculados: se recalculan solos a partir de lo que edites aquí.</p>
+  <div class="pasos">
+    <span class="paso"><b>1.</b> Elige chica</span>
+    <span class="paso"><b>2.</b> Cargar campos</span>
+    <span class="paso"><b>3.</b> Edita lo que quieras</span>
+    <span class="paso"><b>4.</b> Aplicar cambios</span>
+  </div>
+  <div class="row">
+    <select id="selModChar"></select>
+    <button id="btnModCargar">📂 Cargar campos</button>
+    <button id="btnModAplicar" class="primary">APLICAR CAMBIOS</button>
+  </div>
+  <div id="modForm"></div>
+  <details class="json"><summary>JSON avanzado: objeto completo de la chica (para listas y campos raros)</summary>
+    <textarea id="modJson" spellcheck="false"></textarea>
+    <div class="row"><button id="btnModJson">Sobrescribir con este JSON</button><span class="dim" style="font-size:12px;align-self:center">reemplaza el objeto entero de la chica; haz antes una copia de seguridad</span></div>
+  </details>
+</section>
+
+<section>
+  <div class="titulo"><span class="num">PASO 5</span><h2>💾 Copia de seguridad</h2></div>
+  <p class="desc">Exporta tu partida tal cual está ahora a un archivo JSON, o trae un JSON de vuelta. Hazlo antes de experimentar a lo loco.</p>
   <div class="row">
     <button id="btnExport">Exportar save (JSON)</button>
     <input type="file" id="fImport" accept=".json" style="font-size:13px">
@@ -684,7 +734,82 @@ $('btnAplicar').addEventListener('click',()=>encolarAplicar(false));
 
 /* ---------- 4 · modificador manual ---------- */
 const ETIQUETA={'stats.energy':'Energía','stats.mood':'Ánimo','stats.arousal':'Excitación','attributes.strength':'Fuerza','attributes.deftness':'Destreza','attributes.vigor':'Vigor','attributes.wit':'Ingenio','attributes.composure':'Entereza','attributes.charm':'Encanto','attributes.honesty':'Honestidad','attributes.libido':'Libido','attributes.loyalty':'Lealtad','attributes.caution':'Prudencia','attributes.openness':'Apertura','attributes.confidence':'Temple','skills.cooking':'Cocina','skills.serving':'Servicio','affinities.romantic':'Romántico','affinities.oral':'Oral','affinities.vaginal':'Vaginal','affinities.anal':'Anal','affinities.breast':'Pechos','affinities.exhibition':'Exhibicionismo','affinities.dominance':'Control','affinities.prostitution':'Prostitución','affinities.drinking':'Bebiendo','affinities.taboo':'Prohibido','leanMix.loyalty':'Lealtad (inclinación)','leanMix.honesty':'Honestidad (inclinación)','leanMix.modesty':'Recato (inclinación)','leanMix.wanting':'Deseo (inclinación)','relationship.trust':'Confianza','relationship.patronInteractionsEncouraged':'Ánimo con patronos','selfConcept.openness':'Apertura (concepto propio)','selfConcept.confidence':'Temple (concepto propio)','intoxication.level':'Embriaguez (nivel)','intoxication.drinksToday':'Bebidas hoy','intoxication.peakToday':'Pico de embriaguez hoy','annoyance':'Fastidio','volatility':'Volatilidad','raising':'Crianza','busyUntilSlot':'Ocupada hasta (turno)','name':'Nombre','outfit':'Atuendo','lean':'Inclinación','currentTask':'Tarea actual','growthRates.openness.increase':'Apertura: subida/día','growthRates.openness.decrease':'Apertura: bajada/día','growthRates.confidence.increase':'Temple: subida/día','growthRates.confidence.decrease':'Temple: bajada/día','orgasmsToday':'Orgasmos hoy','lastOrgasmSlot':'Última corrida (turno)','lastSexStageSlot':'Último acto (turno)','lastSexStageLoad':'Carga del último acto','sexLoadToday':'Carga sexual hoy','sexStagesToday':'Actos sexuales hoy','tabooWarming':'Calentamiento del tabú','traitsAtGeneration.openness':'Apertura (generación)','traitsAtGeneration.confidence':'Temple (generación)'};
-const MOD_GRUPO={stats:'📊 Stats',attributes:'💪 Atributos',skills:'🍽 Habilidades',affinities:'❤ Afinidades',leanMix:'🧭 Inclinación',relationship:'💍 Relación',selfConcept:'🪞 Concepto propio',intoxication:'🍺 Embriaguez',growthRates:'📈 Ritmo de cambio',soreness:'🩹 Doloridad (cuerpo)','__texto':'✏ Texto','__rest':'⚙ Otros'};
+const MOD_GRUPO={stats:'📊 Stats',attributes:'💪 Atributos',skills:'🍽 Habilidades',affinities:'❤ Afinidades (gustos)',leanMix:'🧭 Inclinación',relationship:'💍 Relación',selfConcept:'🪞 Concepto propio',intoxication:'🍺 Embriaguez',growthRates:'📈 Ritmo de cambio',soreness:'🩹 Dolor muscular (cuerpo)','__texto':'✏ Texto','__rest':'⚙ Otros'};
+const GRUPO_DESC={
+ stats:'Su estado de hoy: cuánto le queda de noche, cómo se siente por dentro, qué tan excitada está (todo 0–100).',
+ attributes:'Las cualidades con las que nace: seis aptitudes, su apetito, y su apertura y temple (0–100). No cambian solas al jugar.',
+ skills:'Lo que sabe hacer en la taberna: servir sin derramar y cocinar mejor (0–100).',
+ affinities:'Lo que le gusta y lo que no, de −2 (lo odia) a +2 (le encanta). La experiencia las mueve despacio; un gusto amado la hace más dispuesta, uno odiado lo contrario.',
+ leanMix:'Hacia dónde tira su carácter al crearse (−100…+100).',
+ relationship:'Lo que siente por ti: cuánto confía y qué tanto ánimo le das con otros hombres.',
+ selfConcept:'Hacia dónde van su apertura y su temple por dentro: quién cree ella que es.',
+ intoxication:'Cuán borracha está: nivel, bebidas de hoy y pico alcanzado.',
+ growthRates:'La velocidad a la que su apertura y su temple suben o bajan cada día.',
+ soreness:'Cuánta molestia siente, parte por parte: coño, boca, trasero, pechos. Sensible, dolorida, en carne viva. Cura en días.',
+ '__texto':'Campos de texto: nombre, ropa, tarea.',
+ '__rest':'Otros campos internos del guardado.'
+};
+const EXPLICA={
+ 'stats.energy':'Cuánto le queda esta noche (0–100).',
+ 'stats.mood':'Cómo se siente por dentro (0–100).',
+ 'stats.arousal':'Qué tan excitada está ahora mismo (0–100).',
+ 'attributes.strength':'Fuerza bruta: una mujer fuerte puede repeler a un hombre que la agarra tras un no (0–100).',
+ 'attributes.deftness':'Manos rápidas y seguras: sirve sin derramar, cocina mejor y nota la mano atrevida a tiempo (0–100).',
+ 'attributes.vigor':'Resistencia: aguanta toda la noche, tolera mejor la bebida y su cuerpo aguantará más antes de decir basta (0–100).',
+ 'attributes.wit':'Qué tan lista es: ve a través de las excusas y deja de beber a tiempo (0–100). No cambia al jugar.',
+ 'attributes.composure':'Qué tan bien se sostiene: tarda en alterarse y es difícil de doblar con magia (0–100).',
+ 'attributes.charm':'Su presencia: atrae más a los hombres, atiende mejor y consigue mejores precios (0–100).',
+ 'attributes.honesty':'Si te dice la verdad o guarda secretos (0–100). Bajo 40 guarda secretos.',
+ 'attributes.libido':'Su apetito sexual: lo quiere más a menudo, está lista antes tras correrse y es más propensa a buscarte (0–100).',
+ 'attributes.loyalty':'Cuánto pesa lo que tiene contigo cuando otro hombre la desea (0–100). Una leal rechaza incluso cuando quiere.',
+ 'attributes.caution':'Su prudencia ante lo desconocido (0–100).',
+ 'attributes.openness':'Qué tan libre de inhibiciones está: la base de lo que está dispuesta a hacer (0–100).',
+ 'attributes.confidence':'Su temple: una atrevida actúa según lo que quiere; una tímida calla y cede (0–100).',
+ 'skills.cooking':'Qué tan bien cocina (0–100).',
+ 'skills.serving':'Qué tan bien sirve en las mesas (0–100).',
+ 'relationship.trust':'Cuánto confía en ti (0–100).',
+ 'relationship.patronInteractionsEncouraged':'Cuánto ánimo le das tú con otros hombres (0–100).',
+ 'selfConcept.openness':'Apertura que cree tener por dentro (0–100).',
+ 'selfConcept.confidence':'Temple que cree tener por dentro (0–100).',
+ 'intoxication.level':'Cuán borracha está ahora mismo (0: sobria … 10: desmayada).',
+ 'intoxication.drinksToday':'Bebidas que ha tomado hoy (máximo 10).',
+ 'intoxication.peakToday':'Lo borracha que llegó a estar hoy.',
+ 'annoyance':'Manoseo no deseado acumulado esta noche. Bájalo y irá más a gusto.',
+ 'volatility':'Lo mucho que puede variar su humor de un día para otro.',
+ 'raising':'Cómo de estricta fue su crianza.',
+ 'busyUntilSlot':'Turno hasta el que está ocupada con una tarea.',
+ 'tabooWarming':'Lo calentado que está el tema prohibido entre vosotros.',
+ 'orgasmsToday':'Cuántas veces se ha corrido hoy.',
+ 'lastOrgasmSlot':'Turno de su última corrida (bórralo/ponlo bajo para que esté fresca).',
+ 'lastSexStageSlot':'Turno de su último acto.',
+ 'lastSexStageLoad':'Cómo de intenso fue ese último acto.',
+ 'sexLoadToday':'Carga sexual total de hoy.',
+ 'sexStagesToday':'Cuántos actos lleva hoy.',
+ 'traitsAtGeneration.openness':'Apertura con la que se generó (0–100).',
+ 'traitsAtGeneration.confidence':'Temple con el que se generó (0–100).',
+ 'leanMix.loyalty':'Tirón hacia lealtad (−100) o a extraños (+100) al crearse.',
+ 'leanMix.honesty':'Tirón de honestidad al crearse (−100…+100).',
+ 'leanMix.modesty':'Tirón de recato al crearse (−100…+100).',
+ 'leanMix.wanting':'Tirón de deseo al crearse (−100…+100).',
+ 'growthRates.openness.increase':'Cuánto sube su apertura por día.',
+ 'growthRates.openness.decrease':'Cuánto baja su apertura por día.',
+ 'growthRates.confidence.increase':'Cuánto sube su temple por día.',
+ 'growthRates.confidence.decrease':'Cuánto baja su temple por día.',
+};
+function explicaDe(path){return EXPLICA[path.join('.')]||''}
+function rangoDe(path){
+  const p=path.join('.');
+  if(p.startsWith('attributes.')||p.startsWith('stats.')||p.startsWith('selfConcept.')||p==='annoyance')return[0,100];
+  if(p.startsWith('skills.'))return[0,100];
+  if(p==='relationship.trust'||p==='relationship.patronInteractionsEncouraged')return[0,100];
+  if(p.startsWith('affinities.'))return[-5,5];
+  if(p.startsWith('leanMix.'))return[-100,100];
+  if(p==='intoxication.level')return[0,10];
+  if(p==='intoxication.drinksToday')return[0,10];
+  if(p.startsWith('soreness.'))return[0,100];
+  if(p==='volatility'||p==='raising')return[0,100];
+  return null;
+}
 const MOD_SKIP=new Set(['latitude','moments','notedMoments','feelings','picks','id','archetypeId','latentTraits','noticedLatentTraits']);
 const MOD_STR=new Set(['name','outfit','lean','currentTask']);
 function deepGet(o,path){let cur=o;for(const k of path){if(cur==null||typeof cur!=='object')return undefined;cur=cur[k]}return cur}
@@ -729,16 +854,29 @@ function construirFormulario(c){
   })(c,[],0);
   const orden=Object.keys(grupos).sort((a,b)=>{const w=k=>k==='stats'?0:k==='attributes'?1:k==='__texto'?9:2;return w(a)-w(b)});
   for(const g of orden){
-    const h=document.createElement('h2');h.style.margin='12px 0 2px';h.style.fontSize='13.5px';h.textContent=MOD_GRUPO[g]||g;cont.appendChild(h);
+    const cab=document.createElement('div');cab.className='mgrupo';
+    cab.innerHTML='<h3>'+(MOD_GRUPO[g]||g)+'</h3>'+(GRUPO_DESC[g]?'<p>'+GRUPO_DESC[g]+'</p>':'');
+    cont.appendChild(cab);
+    const grid=document.createElement('div');grid.className='mgrid';cont.appendChild(grid);
     for(const item of grupos[g]){
-      const row=document.createElement('div');row.className='row';row.style.margin='2px 0';
-      const lab=document.createElement('label');lab.className='chk';lab.style.flex='1 1 240px';
-      lab.textContent=ETIQUETA[item.path.join('.')]||item.path.join('.');
-      const inp=document.createElement(item.path.length===1&&MOD_STR.has(item.path[0])?'input':'input');
-      inp.dataset.path=item.path.join('.');inp.style.width='110px';
-      if(typeof item.v==='number'){inp.type='number';inp.step='any';inp.value=item.v}
-      else{inp.type='text';inp.value=item.v}
-      row.appendChild(lab);row.appendChild(inp);cont.appendChild(row);
+      const texto=typeof item.v==='string';
+      const card=document.createElement('div');card.className='mfield';
+      const fila=document.createElement('div');fila.className='fila';
+      const lab=document.createElement('label');
+      const eti=ETIQUETA[item.path.join('.')]||item.path.join('.');
+      const exp=explicaDe(item.path);
+      lab.textContent=eti;if(exp)lab.title=exp;
+      const inp=document.createElement('input');
+      inp.dataset.path=item.path.join('.');
+      if(!texto){
+        inp.type='number';inp.step='any';inp.value=item.v;
+        const rg=rangoDe(item.path);
+        if(rg){inp.min=rg[0];inp.max=rg[1]}
+      }else{inp.type='text';inp.value=item.v}
+      fila.appendChild(lab);fila.appendChild(inp);card.appendChild(fila);
+      if(exp){const sm=document.createElement('small');sm.textContent=exp;card.appendChild(sm)}
+      else if(texto){const sm=document.createElement('small');sm.textContent='texto libre';card.appendChild(sm)}
+      grid.appendChild(card);
     }
   }
   if(!orden.length)cont.innerHTML='<div class="note">No hay campos editables en esta chica.</div>';
