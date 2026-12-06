@@ -59,3 +59,27 @@ ausente del pack muestra el mejor match (antes: nada); escena de bano
 muestra su entrada exacta; 2 imagenes distintas durante la partida, 0
 errores. Bateria de regresion completa (flujo ES, flujo EN, save EN en
 ES, preview del pack, export de pack derivado): 0 errores.
+
+## Busqueda de imagen independiente del cid (coincidencia exacta para
+personajes prestados)
+
+Causa raiz de las imagenes mal relacionadas con personajes custom que
+prestan un pack: la clave de imagen que construye el juego antepone el
+segmento `cid-<id>` para personajes que no son esposas originales. Los
+talentName de los packs no llevan cid, de modo que para estos personajes
+NUNCA habia coincidencia exacta (ni por nombre ni por variante) y toda
+busqueda caia en el emparejador difuso, que a veces elegia una imagen
+vecina (otro atuendo/expresion/variante) en lugar de la correcta. Los
+personajes originales no llevan cid y por eso si acertaban casi siempre.
+
+Correccion: el buscador (jy) elimina el segmento cid- de la clave antes de
+buscar; el resto del pipeline no cambia y los personajes originales quedan
+intactos. Con esto, un personaje que presta un pack se comporta igual que
+uno original: coincidencia exacta contra el pack siempre que la imagen
+exista en el.
+
+Verificado con los packs reales de Pippa en jsdom sin backend: ocio en el
+dormitorio, escena de baño (bath_solo/naked/bathhouse) y vuelta a la sala
+resuelven cada una a la entrada EXACTA del pack; 0 errores. Tambien se
+revertio el cambio anterior de caja de aspecto en el panel (no era la
+causa).
