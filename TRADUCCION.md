@@ -59,15 +59,3 @@ ausente del pack muestra el mejor match (antes: nada); escena de bano
 muestra su entrada exacta; 2 imagenes distintas durante la partida, 0
 errores. Bateria de regresion completa (flujo ES, flujo EN, save EN en
 ES, preview del pack, export de pack derivado): 0 errores.
-
-## Panel de imagen: caja de aspecto uniforme
-
-Los packs oficiales del juego se generan a 1216x832 (horizontal), pero los
-packs compartidos entre personajes (p. ej. el de Pippa) traen imagenes
-832x1216 (vertical). El panel usaba 'w-full h-auto', de modo que cada
-imagen vertical doblaba la altura y desplazaba el interfaz ("medidas
-incorrectas"). Ahora el panel reserva la misma caja aspect-[1216/832] que
-el placeholder y encaja la imagen con object-contain: las nativas se ven
-identicas (ratio exacto) y las verticales se muestran completas, centradas
-y sin saltos de diseño. Las imagenes mostradas siempre SON los archivos
-originales del pack (el juego no las reescala ni regenera sin servidor).
