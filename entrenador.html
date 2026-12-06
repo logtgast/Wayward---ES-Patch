@@ -89,6 +89,7 @@
   <h2>3 · Aplicar</h2>
   <div class="row">
     <button class="primary" id="btnAplicar" disabled>APLICAR Y GUARDAR EN EL JUEGO</button>
+    <label class="chk"><input type="checkbox" id="chkRecargar" checked> Recargar el juego al aplicar (ver los cambios al instante; al desmarcar algo, vuelve al estado original)</label>
     <label class="chk"><input type="checkbox" id="chkVivo"> Vigilancia en vivo (reaplicar cada 3 s)</label>
   </div>
   <div id="log" class="log">Sin cambios todavía.</div>
@@ -420,21 +421,28 @@ async function escanear(){
     }catch(e){/* no es un save */}
   }
   cand.sort((a,b)=>(a.k===KEY?0:1)-(b.k===KEY?0:1));
+  let diagPuente='';
   if(BRIDGE&&!BRIDGE.closed){
-    const r=await bridgeRequest('read');
-    if(r&&r.type==='save'&&r.raw){
+    let r=await bridgeRequest('read');
+    if((!r||!r.raw)&&!cand.length)r=await new Promise(res=>setTimeout(async()=>res(await bridgeRequest('read')),1500));
+    if(!r)diagPuente='el juego no respondió a la lectura del guardado';
+    else if(r.type!=='save')diagPuente='respuesta inesperada del juego ('+r.type+')';
+    else if(!r.raw)diagPuente='el juego no tiene «'+(r.key||KEY)+'» en su localStorage'+(r.tavernKeys&&r.tavernKeys.length?' (sí tiene: '+r.tavernKeys.join(', ')+')':' (sin claves tavern-*)');
+    else{
       try{
         const{json,compressed}=await decodeSave(r.raw);
         const st=JSON.parse(json);
         const s=gameState(st);
         if(s)cand.unshift({k:r.key||KEY,via:'bridge',compressed,st,label:'🎮 (juego conectado) '+etiquetaSave(s,r.key||KEY)});
-      }catch(e){}
+        else diagPuente='el guardado llegó pero no tiene la estructura esperada';
+      }catch(e){diagPuente='el guardado llegó pero no pude decodificarlo: '+e.message}
     }
   }
   CANDS=cand;
   let d='Origen de esta página: '+location.href+' · '+keys.length+' clave(s) en el localStorage · '+cand.length+' guardado(s).';
   if(!cand.length){
-    el.innerHTML='<span class="bad">No he encontrado ningún guardado.</span> Pulsa <b>🔌 Conectar con el juego</b>: abre (o encuentra) la ventana del juego y se comunica con ella directamente, sin depender del localStorage.';
+    el.innerHTML='<span class="bad">No he encontrado ningún guardado.</span>'+(diagPuente?' <b>Causa:</b> '+diagPuente:'')+' Pulsa <b>🔌 Conectar con el juego</b>: abre (o encuentra) la ventana del juego y se comunica con ella directamente, sin depender del localStorage.';
+    if(diagPuente)d+='\nPuente conectado, pero: '+diagPuente+'.';
     if(keys.length)d+='\nClaves visibles: '+keys.map(k=>k+' ('+localStorage.getItem(k).length+' car.)').join(', ');
     d+='\n\nSin conexión directa, este archivo solo ve el localStorage de su MISMO origen (mismo navegador y perfil, y mismo esquema: doble clic con doble clic, o mismo servidor/puerto). La conexión directa del botón funciona con ambas ventanas en la misma carpeta.';
     diag.textContent=d;
@@ -456,7 +464,7 @@ async function detectar(){
   const el=$('estado');
   if(!c){el.innerHTML='<span class="bad">No hay guardado disponible.</span>';return}
   let raw=null;
-  if(c.via==='bridge'){const r=await bridgeRequest('read');raw=r&&r.raw}
+  if(c.via==='bridge'){const r=await bridgeRequest('read');raw=r&&r.raw;if(!raw)log('Lectura por puente fallida'+(r&&r.tavernKeys&&r.tavernKeys.length?' (claves del juego: '+r.tavernKeys.join(', ')+')':''))}
   else{try{raw=localStorage.getItem(c.k)}catch(e){}}
   if(!raw){el.innerHTML='<span class="bad">El guardado está vacío. Juega y deja que autoguarde primero.</span>';return}
   try{
@@ -521,6 +529,10 @@ async function aplicar(auto){
     const raw2=await encodeSave(JSON.stringify(CURRENT.st),CURRENT.compressed);
     await escribirRaw(raw2);
     CURRENT.raw=raw2;
+    if(CURRENT.via==='bridge'&&$('chkRecargar')&&$('chkRecargar').checked){
+      try{BRIDGE.postMessage({__wwTrainer:1,action:'reload',nonce:'rl'+Math.random()},'*')}catch(e){}
+      log('El juego se recarga para que los cambios se vean al instante…');
+    }
     log('['+new Date().toLocaleTimeString()+'] ✔ '+(cambios.length?'Guardado modificado y escrito:\n  '+cambios.join('\n  '):'Sin cambios de valores.'));
     await detectar();
   }catch(e){
@@ -568,7 +580,7 @@ function vigilar(){
 try{window.addEventListener('storage',e=>{if(e.key===CURRENT.key&&$('chkVivo').checked)log('El juego ha escrito el guardado; la vigilancia lo reaplicará en unos segundos.')})}catch(e){}
 
 $('btnConectar').addEventListener('click',conectar);
-$('btnBuscar').addEventListener('click',escanear);
+$('btnBuscar').addEventListener('click',async()=>{setStatus('Buscando partidas…');try{await escanear()}catch(e){setStatus('✖ Error al buscar: '+e.message);log('Error al buscar: '+e.message);return}if(!CANDS.length)setStatus(BRIDGE?'✖ El juego está conectado pero no entregó un guardado legible (mira el diagnóstico de abajo).':'✖ Sin partida: pulsa primero «Conectar con el juego».');});
 $('btnRefrescar').addEventListener('click',escanear);
 $('selSave').addEventListener('change',detectar);
 $('btnAplicar').addEventListener('click',()=>encolarAplicar(false));

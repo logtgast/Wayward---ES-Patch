@@ -154,8 +154,10 @@ async function impX(e,t){const o=await Ji();const n=o?Object.values(o.entries).f
         if(!d||d.__wwTrainer!==1)return;
         function reply(m){try{if(ev.source)ev.source.postMessage(m,'*')}catch(e){}}
         if(d.action==='read'){
-          var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
-          reply({__wwTrainer:1,nonce:d.nonce,type:'save',raw:raw,key:KEY});
+          var raw=null,tk=null;try{raw=localStorage.getItem(KEY);tk=Object.keys(localStorage).filter(function(k){return k.indexOf('tavern')===0})}catch(e){}
+          reply({__wwTrainer:1,nonce:d.nonce,type:'save',raw:raw,key:KEY,tavernKeys:tk});
+        }else if(d.action==='reload'){
+          setTimeout(function(){location.reload()},80);
         }else if(d.action==='write'&&typeof d.raw==='string'){
           try{localStorage.setItem(KEY,d.raw);reply({__wwTrainer:1,nonce:d.nonce,type:'written'})}
           catch(e){reply({__wwTrainer:1,nonce:d.nonce,type:'error',message:String(e&&e.message||e)})}
