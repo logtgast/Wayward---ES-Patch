@@ -244,3 +244,29 @@ Verificado en jsdom: save sintetico de ~980 KB con saciedad pregenerada
 desmarcar se restaura campo a campo; bateria completa (puente en vivo,
 fallback, juego real con save trucado, Ajustes, arranque y migracion
 EN->ES) en verde con 0 errores.
+
+## Modificador manual (seccion 4 del entrenador)
+
+Nuevo apartado que permite editar A MANO todos los campos guardados de cada
+chica, como pedia el usuario: stats (energia/animo/excitacion), atributos
+(fuerza, destreza, vigor, ingenio, entereza, encanto, honestidad, libido,
+lealtad, prudencia, apertura, temple), habilidades, afinidades, inclinacion
+(leanMix), relacion (confianza y animo con patronos), concepto propio,
+embriaguez, ritmo de cambio de apertura/temple, texto (nombre, atuendo,
+inclinacion, tarea) y cualquier campo que aparezca con el progreso
+(doloridad por zona del cuerpo, orgasmos hoy, ultima corrida, carga sexual,
+calentamiento del tabu...). Los «impulsos» del juego (anhelo, deseo, social,
+seguridad, orgullo, finanzas, aprobacion) son valores CALCULADOS y no se
+editan: se recalculan solos a partir de estos campos.
+
+Funcionamiento: elegir chica, «Cargar campos» (lee el estado FRESCO: en vivo
+por el puente o del disco), cambiar valores y «APLICAR CAMBIOS» — escribe en
+vivo (livepatch, sin recargar) o en el guardado, igual que los trucos. Para
+listas y campos raros hay un editor JSON avanzado que reemplaza el objeto
+completo de la chica. La latitud (restricciones) queda fuera del formulario
+porque ya tiene sus propias opciones de trucos.
+
+Verificado en jsdom (save de ~980 KB, 12 chicas): cargar campos, cambiar un
+atributo por formulario y aplicarlo en vivo (77, con los demas atributos
+intactos), renombrar por texto, y reemplazar latentTraits por el editor
+JSON; bateria completa en verde con 0 errores.

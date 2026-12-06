@@ -99,7 +99,21 @@
 </section>
 
 <section>
-  <h2>4 · Copia de seguridad</h2>
+  <h2>4 · Modificador manual <span class="dim" style="font-size:12px">(edita cualquier campo guardado de cada chica: stats, atributos, afinidades, inclinación, relación, cuerpo… los «impulsos» del juego se recalculan solos a partir de esto)</span></h2>
+  <div class="row">
+    <select id="selModChar"></select>
+    <button id="btnModCargar">Cargar campos</button>
+    <button id="btnModAplicar" class="primary">APLICAR CAMBIOS</button>
+  </div>
+  <div id="modForm"></div>
+  <details style="margin-top:10px"><summary style="cursor:pointer;color:#a8a29e">JSON avanzado: objeto completo de la chica (para listas y campos raros)</summary>
+    <textarea id="modJson" spellcheck="false" style="width:100%;min-height:220px;background:#1c1917;color:#e7e5e4;border:1px solid #57534e;border-radius:6px;padding:8px;font:12.5px/1.4 ui-monospace,monospace;margin-top:6px"></textarea>
+    <div class="row"><button id="btnModJson">Sobrescribir con este JSON</button><span class="dim" style="font-size:12px">reemplaza el objeto entero de la chica; haz una copia de seguridad antes</span></div>
+  </details>
+</section>
+
+<section>
+  <h2>5 · Copia de seguridad</h2>
   <div class="row">
     <button id="btnExport">Exportar save (JSON)</button>
     <input type="file" id="fImport" accept=".json" style="font-size:13px">
@@ -667,6 +681,120 @@ $('btnBuscar').addEventListener('click',async()=>{setStatus('Buscando partidas�
 $('btnRefrescar').addEventListener('click',escanear);
 $('selSave').addEventListener('change',detectar);
 $('btnAplicar').addEventListener('click',()=>encolarAplicar(false));
+
+/* ---------- 4 · modificador manual ---------- */
+const ETIQUETA={'stats.energy':'Energía','stats.mood':'Ánimo','stats.arousal':'Excitación','attributes.strength':'Fuerza','attributes.deftness':'Destreza','attributes.vigor':'Vigor','attributes.wit':'Ingenio','attributes.composure':'Entereza','attributes.charm':'Encanto','attributes.honesty':'Honestidad','attributes.libido':'Libido','attributes.loyalty':'Lealtad','attributes.caution':'Prudencia','attributes.openness':'Apertura','attributes.confidence':'Temple','skills.cooking':'Cocina','skills.serving':'Servicio','affinities.romantic':'Romántico','affinities.oral':'Oral','affinities.vaginal':'Vaginal','affinities.anal':'Anal','affinities.breast':'Pechos','affinities.exhibition':'Exhibicionismo','affinities.dominance':'Control','affinities.prostitution':'Prostitución','affinities.drinking':'Bebiendo','affinities.taboo':'Prohibido','leanMix.loyalty':'Lealtad (inclinación)','leanMix.honesty':'Honestidad (inclinación)','leanMix.modesty':'Recato (inclinación)','leanMix.wanting':'Deseo (inclinación)','relationship.trust':'Confianza','relationship.patronInteractionsEncouraged':'Ánimo con patronos','selfConcept.openness':'Apertura (concepto propio)','selfConcept.confidence':'Temple (concepto propio)','intoxication.level':'Embriaguez (nivel)','intoxication.drinksToday':'Bebidas hoy','intoxication.peakToday':'Pico de embriaguez hoy','annoyance':'Fastidio','volatility':'Volatilidad','raising':'Crianza','busyUntilSlot':'Ocupada hasta (turno)','name':'Nombre','outfit':'Atuendo','lean':'Inclinación','currentTask':'Tarea actual','growthRates.openness.increase':'Apertura: subida/día','growthRates.openness.decrease':'Apertura: bajada/día','growthRates.confidence.increase':'Temple: subida/día','growthRates.confidence.decrease':'Temple: bajada/día','orgasmsToday':'Orgasmos hoy','lastOrgasmSlot':'Última corrida (turno)','lastSexStageSlot':'Último acto (turno)','lastSexStageLoad':'Carga del último acto','sexLoadToday':'Carga sexual hoy','sexStagesToday':'Actos sexuales hoy','tabooWarming':'Calentamiento del tabú','traitsAtGeneration.openness':'Apertura (generación)','traitsAtGeneration.confidence':'Temple (generación)'};
+const MOD_GRUPO={stats:'📊 Stats',attributes:'💪 Atributos',skills:'🍽 Habilidades',affinities:'❤ Afinidades',leanMix:'🧭 Inclinación',relationship:'💍 Relación',selfConcept:'🪞 Concepto propio',intoxication:'🍺 Embriaguez',growthRates:'📈 Ritmo de cambio',soreness:'🩹 Doloridad (cuerpo)','__texto':'✏ Texto','__rest':'⚙ Otros'};
+const MOD_SKIP=new Set(['latitude','moments','notedMoments','feelings','picks','id','archetypeId','latentTraits','noticedLatentTraits']);
+const MOD_STR=new Set(['name','outfit','lean','currentTask']);
+function deepGet(o,path){let cur=o;for(const k of path){if(cur==null||typeof cur!=='object')return undefined;cur=cur[k]}return cur}
+function deepSet(o,path,val){let cur=o;for(let i=0;i<path.length-1;i++){if(cur==null||typeof cur!=='object')return false;cur=cur[path[i]]}if(cur==null||typeof cur!=='object')return false;cur[path[path.length-1]]=val;return true}
+async function estadoFresco(){
+  if(CURRENT.via==='bridge'&&BRIDGE&&!BRIDGE.closed){
+    const pr=await bridgeRequest('pinglive');
+    if(pr&&pr.type==='liveok'&&pr.live){
+      const r=await bridgeRequest('readlive');
+      if(r&&r.type==='live'&&r.state)return{s:r.state,live:true};
+    }
+  }
+  if(!CURRENT.st)await detectar();
+  if(!CURRENT.st)return null;
+  return{s:gameState(CURRENT.st),live:false};
+}
+async function escribirEstadoFresco(r,cambios,titulo){
+  if(r.live){
+    const rr=await bridgeRequest('livepatch',{state:JSON.stringify(r.s)});
+    if(rr&&rr.type==='patched'){log('✔ '+titulo+' EN VIVO (sin recargar):\n  '+cambios.join('\n  '));return true}
+    log('✖ El juego no aceptó el cambio en vivo ('+((rr&&rr.message)||'sin respuesta')+').');
+  }
+  CURRENT.st.state.state=r.s;
+  const raw2=await encodeSave(JSON.stringify(CURRENT.st),CURRENT.compressed);
+  await escribirRaw(raw2);CURRENT.raw=raw2;
+  log('✔ '+titulo+' escrito en el guardado (recarga o «Cargar partida» para verlo):\n  '+cambios.join('\n  '));
+  await detectar();
+  return true;
+}
+let MOD_CHAR=null;
+function construirFormulario(c){
+  MOD_CHAR=c;const cont=$('modForm');cont.innerHTML='';
+  const grupos={};
+  (function recorre(obj,prefix,depth){
+    for(const k of Object.keys(obj||{})){
+      const v=obj[k];const path=prefix.concat(k);
+      if(path.length===1&&MOD_SKIP.has(k))continue;
+      if(typeof v==='number'&&isFinite(v)){(grupos[path[0]]=grupos[path[0]]||[]).push({path,v})}
+      else if(typeof v==='string'&&path.length===1&&MOD_STR.has(k)){(grupos['__texto']=grupos['__texto']||[]).push({path,v})}
+      else if(typeof v==='object'&&v&&!Array.isArray(v)&&depth<2){recorre(v,path,depth+1)}
+    }
+  })(c,[],0);
+  const orden=Object.keys(grupos).sort((a,b)=>{const w=k=>k==='stats'?0:k==='attributes'?1:k==='__texto'?9:2;return w(a)-w(b)});
+  for(const g of orden){
+    const h=document.createElement('h2');h.style.margin='12px 0 2px';h.style.fontSize='13.5px';h.textContent=MOD_GRUPO[g]||g;cont.appendChild(h);
+    for(const item of grupos[g]){
+      const row=document.createElement('div');row.className='row';row.style.margin='2px 0';
+      const lab=document.createElement('label');lab.className='chk';lab.style.flex='1 1 240px';
+      lab.textContent=ETIQUETA[item.path.join('.')]||item.path.join('.');
+      const inp=document.createElement(item.path.length===1&&MOD_STR.has(item.path[0])?'input':'input');
+      inp.dataset.path=item.path.join('.');inp.style.width='110px';
+      if(typeof item.v==='number'){inp.type='number';inp.step='any';inp.value=item.v}
+      else{inp.type='text';inp.value=item.v}
+      row.appendChild(lab);row.appendChild(inp);cont.appendChild(row);
+    }
+  }
+  if(!orden.length)cont.innerHTML='<div class="note">No hay campos editables en esta chica.</div>';
+  const ta=$('modJson');if(ta)ta.value=JSON.stringify(c,null,2);
+}
+$('btnModCargar').addEventListener('click',async()=>{
+  try{
+    const r=await estadoFresco();if(!r){log('Modificador: sin partida detectada.');return}
+    const sel=$('selModChar');const prev=sel.value;sel.innerHTML='';
+    const ids=[];eachCharacter(r.s,(c,id)=>{ids.push(id);const o=document.createElement('option');o.value=id;o.textContent=(c.name||id)+(c.id?' ('+c.id+')':'');sel.appendChild(o)});
+    if(!ids.length){log('Modificador: la partida no tiene chicas.');return}
+    if(prev&&ids.includes(prev))sel.value=prev;
+    const c=r.s.characters[sel.value];
+    if(!c){log('Modificador: no pude leer esa chica.');return}
+    construirFormulario(c);
+    log('Modificador: campos cargados de '+(c.name||sel.value)+' ('+(r.live?'en vivo':'del disco')+'). Cambia los valores y pulsa APLICAR CAMBIOS.');
+  }catch(e){log('✖ Modificador: '+e.message)}
+});
+$('selModChar').addEventListener('change',async()=>{
+  try{const r=await estadoFresco();if(!r)return;const c=r.s.characters[$('selModChar').value];if(c)construirFormulario(c)}catch(e){log('✖ Modificador: '+e.message)}
+});
+$('btnModAplicar').addEventListener('click',async()=>{
+  try{
+    const id=$('selModChar').value;if(!id){log('Modificador: carga primero los campos.');return}
+    const r=await estadoFresco();if(!r){log('Modificador: sin partida detectada.');return}
+    const c=r.s.characters&&r.s.characters[id];if(!c){log('Modificador: esa chica ya no está en la partida.');return}
+    const cambios=[];
+    for(const inp of document.querySelectorAll('#modForm [data-path]')){
+      const path=inp.dataset.path.split('.');const cur=deepGet(c,path);
+      if(inp.type==='number'){
+        const v=parseFloat(inp.value);
+        if(!isFinite(v)||v===cur)continue;
+        deepSet(c,path,v);cambios.push((ETIQUETA[path.join('.')]||path.join('.'))+': '+cur+' → '+v);
+      }else if(inp.type==='text'){
+        const v=inp.value;
+        if(v===cur)continue;
+        deepSet(c,path,v);cambios.push((ETIQUETA[path.join('.')]||path.join('.'))+': «'+cur+'» → «'+v+'»');
+      }
+    }
+    if(!cambios.length){log('Modificador: sin cambios que aplicar.');return}
+    await escribirEstadoFresco(r,cambios,'Modificador ('+(c.name||id)+')');
+    const c2=r.s.characters[id];if(c2)construirFormulario(c2);
+  }catch(e){log('✖ Modificador: '+e.message)}
+});
+$('btnModJson').addEventListener('click',async()=>{
+  try{
+    const id=$('selModChar').value;if(!id){log('Modificador: carga primero los campos.');return}
+    const obj=JSON.parse($('modJson').value);
+    if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new Error('el JSON debe ser un objeto');
+    const r=await estadoFresco();if(!r){log('Modificador: sin partida detectada.');return}
+    if(!r.s.characters||!(id in r.s.characters))throw new Error('esa chica ya no está en la partida');
+    r.s.characters[id]=obj;
+    await escribirEstadoFresco(r,['objeto completo reemplazado'],'Modificador JSON ('+(obj.name||id)+')');
+    construirFormulario(obj);
+  }catch(e){log('✖ Modificador JSON: '+e.message)}
+});
 $('chkVivo').addEventListener('change',vigilar);
 $('btnExport').addEventListener('click',async()=>{
   const raw=await leerUltimoRaw();
