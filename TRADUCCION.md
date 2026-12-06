@@ -141,3 +141,29 @@ Verificado en jsdom: deteccion de 2 guardados con seleccion del principal,
 aplicacion de trucos, restauracion exacta al desmarcar (animo 75, excitacion
 0 y las 21 restricciones originales vueltas a su sitio, oro intacto),
 reactivacion correcta, y el juego carga el save con el oro trucado y 0 errores.
+
+Conexion directa entrenador<->juego (puente postMessage).
+
+Problema: en algunos navegadores/entornos el localStorage de los archivos
+locales no se comparte entre paginas, y el entrenador no veia el guardado
+aunque estuviera en la misma carpeta.
+
+Solucion: mensajeria directa entre ventanas. index.html lleva ahora un
+puente pequeñito (sin tocar nada del juego): un boton flotante "Entrenador"
+abajo a la izquierda que abre entrenador.html, y un receptor de mensajes que
+responde a peticiones del entrenador (leer guardado / escribir guardado /
+ping). El entrenador, al abrirse desde ese boton, se conecta solo; tambien
+tiene un boton "Conectar con el juego" que abre (o encuentra) la ventana del
+juego. A partir de ahi lee y escribe la partida a traves de la propia
+ventana del juego, funcione o no el localStorage compartido. El modo
+localStorage sigue disponible como alternativa (escanea todas las claves).
+
+Ademas: las aplicaciones de trucos ahora se ENCOLAN, para que marcar o
+desmarcar varias casillas seguidas no provoque carreras entre escrituras.
+
+Verificado en jsdom: el puente del juego responde ping/lectura/escritura y
+ignora mensajes ajenos (0 errores); el entrenador conecta con un juego
+simulado en otro origen y SIN ningun save en su localStorage, aplica los
+trucos a traves del puente (oro 999999, deuda 0, stats 100, restricciones
+anuladas), restaura los temporales al desmarcar, y la bateria completa
+(juego, packs reales, creador, export) sigue en verde.

@@ -35,11 +35,15 @@
 </head>
 <body>
 <h1>Wayward — Entrenador de partida</h1>
-<div class="sub">Archivo independiente. Busca el guardado del juego en el <code>localStorage</code> de este navegador y lo modifica en vivo. Ábrelo en otra pestaña del <b>mismo navegador</b> y del <b>mismo origen</b> que el juego (misma carpeta si lo abres con doble clic).</div>
+<div class="sub">Archivo independiente que modifica la partida en vivo. Lo ideal: abre el juego, pulsa su botón <b>🎮 Entrenador</b> (abajo a la izquierda) y se conectarán directamente, aunque el navegador aísle el almacenamiento local. También puedes abrir este archivo junto al juego y pulsar «Conectar con el juego».</div>
 
 <section>
   <h2>1 · Partida detectada</h2>
   <div id="estado">Buscando partida…</div>
+  <div class="row">
+    <button id="btnConectar" class="primary">🔌 Conectar con el juego</button>
+    <span id="estadoBridge" class="dim"></span>
+  </div>
   <div class="row">
     <button id="btnBuscar">Buscar partida</button>
     <button id="btnRefrescar" disabled>Refrescar</button>
@@ -332,7 +336,46 @@ function restaurarOpt(s,opt,changes){
 const $=id=>document.getElementById(id);
 const logEl=$('log');
 function log(msg){logEl.textContent=msg+'\n'+logEl.textContent}
-let CURRENT={key:null,raw:null,compressed:false,st:null};
+let CURRENT={key:null,via:null,compressed:false,st:null};
+let CANDS=[];
+let BRIDGE=null; /* ventana del juego conectada por mensajería */
+
+function setStatus(t){$('estadoBridge').textContent=t}
+
+/* --- puente directo con la ventana del juego (funciona aunque el navegador aísle el localStorage) --- */
+function pingWin(win){
+  if(!win||win.closed)return Promise.resolve(null);
+  return new Promise(res=>{
+    const n='p'+Math.random();
+    const h=ev=>{const d=ev.data;if(d&&d.__wwTrainer===1&&d.nonce===n&&d.type==='pong'){window.removeEventListener('message',h);res(win)}};
+    window.addEventListener('message',h);
+    try{win.postMessage({__wwTrainer:1,action:'ping',nonce:n},'*')}catch(e){window.removeEventListener('message',h);res(null)}
+    setTimeout(()=>{window.removeEventListener('message',h);res(null)},1500);
+  });
+}
+async function conectar(){
+  setStatus('Buscando el juego…');
+  let win=window.opener&&!window.opener.closed?window.opener:null;
+  let ok=await pingWin(win);
+  if(!ok&&(!BRIDGE||BRIDGE.closed)){
+    BRIDGE=window.open('index.html','wwJuego','width=1200,height=850');
+    if(!BRIDGE){setStatus('El navegador bloqueó la ventana emergente: permite las ventanas emergentes de esta página, o abre el entrenador con el botón 🎮 del juego.');return}
+    setStatus('Juego abierto en una ventana nueva; espera a que cargue…');
+  }
+  if(!ok)ok=await pingWin(BRIDGE);
+  if(ok){BRIDGE=ok;setStatus('✔ Conectado al juego.');log('Conectado al juego por mensajería directa.');await escanear()}
+  else setStatus('El juego no responde todavía. Si acabas de abrirlo, espera unos segundos y pulsa Conectar de nuevo.');
+}
+function bridgeRequest(action,extra){
+  if(!BRIDGE||BRIDGE.closed)return Promise.resolve(null);
+  return new Promise(res=>{
+    const n='r'+Math.random();
+    const h=ev=>{const d=ev.data;if(d&&d.__wwTrainer===1&&d.nonce===n){window.removeEventListener('message',h);res(d)}};
+    window.addEventListener('message',h);
+    try{BRIDGE.postMessage(Object.assign({__wwTrainer:1,action,nonce:n},extra||{}),'*')}catch(e){window.removeEventListener('message',h);res(null)}
+    setTimeout(()=>{window.removeEventListener('message',h);res(null)},4000);
+  });
+}
 
 function etiquetaSave(s,k){
   const c=s.characters&&s.characters[s.primaryCharacterId];
@@ -344,10 +387,7 @@ async function escanear(){
   const el=$('estado'),diag=$('diag'),sel=$('selSave');
   let keys;
   try{keys=Object.keys(localStorage)}
-  catch(e){
-    el.innerHTML='<span class="bad">Este navegador bloquea el localStorage para esta página (algunos navegadores lo hacen con archivos locales). Prueba con Chrome/Edge/Firefox recientes abriendo el archivo con doble clic.</span>';
-    return;
-  }
+  catch(e){keys=[]}
   const cand=[];
   for(const k of keys){
     let v=null;try{v=localStorage.getItem(k)}catch(e){continue}
@@ -357,55 +397,74 @@ async function escanear(){
       const st=JSON.parse(json);
       const s=gameState(st);
       if(!s)continue;
-      cand.push({k,compressed,st,label:etiquetaSave(s,k)});
+      cand.push({k,via:'local',compressed,st,label:etiquetaSave(s,k)});
     }catch(e){/* no es un save */}
   }
   cand.sort((a,b)=>(a.k===KEY?0:1)-(b.k===KEY?0:1));
-  let d='Origen de esta página: '+location.href+' · '+keys.length+' clave(s) en el localStorage · '+cand.length+' guardado(s) del juego.';
+  if(BRIDGE&&!BRIDGE.closed){
+    const r=await bridgeRequest('read');
+    if(r&&r.type==='save'&&r.raw){
+      try{
+        const{json,compressed}=await decodeSave(r.raw);
+        const st=JSON.parse(json);
+        const s=gameState(st);
+        if(s)cand.unshift({k:r.key||KEY,via:'bridge',compressed,st,label:'🎮 (juego conectado) '+etiquetaSave(s,r.key||KEY)});
+      }catch(e){}
+    }
+  }
+  CANDS=cand;
+  let d='Origen de esta página: '+location.href+' · '+keys.length+' clave(s) en el localStorage · '+cand.length+' guardado(s).';
   if(!cand.length){
-    el.innerHTML='<span class="bad">No he encontrado ningún guardado del juego en este navegador.</span>';
+    el.innerHTML='<span class="bad">No he encontrado ningún guardado.</span> Pulsa <b>🔌 Conectar con el juego</b>: abre (o encuentra) la ventana del juego y se comunica con ella directamente, sin depender del localStorage.';
     if(keys.length)d+='\nClaves visibles: '+keys.map(k=>k+' ('+localStorage.getItem(k).length+' car.)').join(', ');
-    d+='\n\nEl entrenador solo comparte almacenamiento con el juego si ambos se abren desde el MISMO origen:'+
-       '\n· Si abres el juego con doble clic (archivo local), abre entrenador.html igual: mismo navegador, misma carpeta.'+
-       '\n· Si el juego está en un servidor o puerto (http://localhost:XXXX), el entrenador debe abrirse desde ese mismo servidor y puerto.'+
-       '\n· Mismo navegador y mismo perfil. Juega al menos hasta el primer autoguardado.';
+    d+='\n\nSin conexión directa, este archivo solo ve el localStorage de su MISMO origen (mismo navegador y perfil, y mismo esquema: doble clic con doble clic, o mismo servidor/puerto). La conexión directa del botón funciona con ambas ventanas en la misma carpeta.';
     diag.textContent=d;
     return;
   }
   diag.textContent=d;
   sel.style.display='';
   sel.innerHTML='';
-  for(const c of cand){
-    const op=document.createElement('option');
-    op.value=c.k;op.textContent=c.label;
-    sel.appendChild(op);
-  }
+  cand.forEach((c,i)=>{const op=document.createElement('option');op.value=String(i);op.textContent=c.label;sel.appendChild(op)});
+  let pick=cand.findIndex(c=>c.via==='bridge');
+  if(pick<0)pick=cand.findIndex(c=>c.k===KEY);
+  if(pick<0)pick=0;
+  sel.value=String(pick);
   $('btnRefrescar').disabled=false;
   await detectar();
 }
 async function detectar(){
-  const k=$('selSave').value||KEY;
-  let raw=null;
-  try{raw=localStorage.getItem(k)}catch(e){}
+  const c=CANDS[+($('selSave').value||0)];
   const el=$('estado');
-  if(!raw){el.innerHTML='<span class="bad">No hay guardado del juego en este navegador. Juega y deja que autoguarde primero.</span>';return}
+  if(!c){el.innerHTML='<span class="bad">No hay guardado disponible.</span>';return}
+  let raw=null;
+  if(c.via==='bridge'){const r=await bridgeRequest('read');raw=r&&r.raw}
+  else{try{raw=localStorage.getItem(c.k)}catch(e){}}
+  if(!raw){el.innerHTML='<span class="bad">El guardado está vacío. Juega y deja que autoguarde primero.</span>';return}
   try{
     const{json,compressed}=await decodeSave(raw);
     const st=JSON.parse(json);
     const s=gameState(st);
     if(!s)throw new Error('estructura desconocida');
-    const same=CURRENT.key===k;
-    CURRENT={key:k,raw,compressed,st};
+    const same=CURRENT.via===c.via&&CURRENT.key===c.k;
+    CURRENT={key:c.k,via:c.via,compressed,st};
     if(!same)SNAPS={}; /* save distinto: las instantáneas previas ya no aplican */
-    const c=s.characters&&s.characters[s.primaryCharacterId];
+    const ch=s.characters&&s.characters[s.primaryCharacterId];
     const bits=[];
     bits.push('Día <b>'+(s.day??'?')+'</b> · Oro <b>'+(s.economy?s.economy.gold:'?')+'</b> · Deuda <b>'+(s.economy?s.economy.debt:'?')+'</b>');
-    if(c)bits.push((c.name||c.id)+' — energía <b>'+c.stats?.energy+'</b> · ánimo <b>'+c.stats?.mood+'</b> · excitación <b>'+c.stats?.arousal+'</b> · confianza <b>'+(c.relationship?.trust??'?')+'</b>');
-    el.innerHTML='<span class="ok">✔ Partida encontrada</span> ('+(compressed?'comprimida':'sin comprimir')+')<br>'+bits.join('<br>');
+    if(ch)bits.push((ch.name||ch.id)+' — energía <b>'+ch.stats?.energy+'</b> · ánimo <b>'+ch.stats?.mood+'</b> · excitación <b>'+ch.stats?.arousal+'</b> · confianza <b>'+(ch.relationship?.trust??'?')+'</b>');
+    el.innerHTML='<span class="ok">✔ Partida encontrada</span> ('+(c.via==='bridge'?'conectada al juego':compressed?'comprimida':'sin comprimir')+')<br>'+bits.join('<br>');
     $('btnAplicar').disabled=false;
   }catch(e){
     el.innerHTML='<span class="bad">No se pudo leer el guardado: '+e.message+'</span>';
   }
+}
+async function escribirRaw(raw2){
+  if(CURRENT.via==='bridge'){
+    const r=await bridgeRequest('write',{raw:raw2});
+    if(!r||r.type!=='written')throw new Error('el juego no confirmó la escritura'+(r&&r.message?': '+r.message:''));
+    return;
+  }
+  localStorage.setItem(CURRENT.key,raw2);
 }
 async function aplicar(auto){
   if(!CURRENT.st){await detectar();if(!CURRENT.st)return}
@@ -441,7 +500,7 @@ async function aplicar(auto){
       return;
     }
     const raw2=await encodeSave(JSON.stringify(CURRENT.st),CURRENT.compressed);
-    localStorage.setItem(CURRENT.key,raw2);
+    await escribirRaw(raw2);
     CURRENT.raw=raw2;
     log('['+new Date().toLocaleTimeString()+'] ✔ '+(cambios.length?'Guardado modificado y escrito:\n  '+cambios.join('\n  '):'Sin cambios de valores.'));
     await detectar();
@@ -449,25 +508,36 @@ async function aplicar(auto){
     log('['+new Date().toLocaleTimeString()+'] ✖ ERROR: '+e.message+(e.stack?'\n'+e.stack.split('\n')[1]:''));
   }
 }
-/* los temporales reaccionan al momento: marcar aplica, desmarcar restaura */
+/* los temporales reaccionan al momento: marcar aplica, desmarcar restaura.
+   Las llamadas se ENCOLAN para que dos casillas cambiadas seguidas no se pisen. */
+let aplicarChain=Promise.resolve();
+function encolarAplicar(auto){
+  const p=aplicarChain.then(()=>aplicar(auto));
+  aplicarChain=p.catch(()=>{});
+  return p;
+}
 for(const id of ['chkStats','chkArousal','chkRecuerdos','chkAnimo','chkFatiga','chkAcepta']){
-  $(id).addEventListener('change',()=>aplicar(false));
+  $(id).addEventListener('change',()=>encolarAplicar(false));
 }
 /* vigilancia en vivo: si el juego autoguarda, reaplicar */
 let vivoTimer=null,lastRaw=null;
+async function leerUltimoRaw(){
+  if(CURRENT.via==='bridge'){const r=await bridgeRequest('read');return r&&r.raw}
+  try{return localStorage.getItem(CURRENT.key)}catch(e){return null}
+}
 function vigilar(){
   if($('chkVivo').checked){
     lastRaw=null;
     vivoTimer=setInterval(async()=>{
-      if(!CURRENT.key)return;
-      let raw=null;try{raw=localStorage.getItem(CURRENT.key)}catch(e){return}
+      if(!CURRENT.st)return;
+      const raw=await leerUltimoRaw();
       if(!raw)return;
       if(raw!==lastRaw){
         lastRaw=raw;
         CURRENT.raw=raw;
         try{CURRENT.st=JSON.parse((await decodeSave(raw)).json)}catch(e){return}
-        await aplicar(true);
-        lastRaw=localStorage.getItem(CURRENT.key);
+        await encolarAplicar(true);
+        lastRaw=null; /* releer el próximo tick (el entrenador acaba de escribir) */
       }
     },3000);
     log('Vigilancia en vivo ACTIVADA.');
@@ -478,14 +548,14 @@ function vigilar(){
 }
 try{window.addEventListener('storage',e=>{if(e.key===CURRENT.key&&$('chkVivo').checked)log('El juego ha escrito el guardado; la vigilancia lo reaplicará en unos segundos.')})}catch(e){}
 
+$('btnConectar').addEventListener('click',conectar);
 $('btnBuscar').addEventListener('click',escanear);
 $('btnRefrescar').addEventListener('click',escanear);
 $('selSave').addEventListener('change',detectar);
-$('btnAplicar').addEventListener('click',()=>aplicar(false));
+$('btnAplicar').addEventListener('click',()=>encolarAplicar(false));
 $('chkVivo').addEventListener('change',vigilar);
 $('btnExport').addEventListener('click',async()=>{
-  if(!CURRENT.key){alert('No hay guardado.');return}
-  const raw=localStorage.getItem(CURRENT.key);
+  const raw=await leerUltimoRaw();
   if(!raw){alert('No hay guardado.');return}
   const{json}=await decodeSave(raw);
   const a=document.createElement('a');
@@ -496,13 +566,14 @@ $('fImport').addEventListener('change',async ev=>{
   const f=ev.target.files[0];if(!f)return;
   const json=await f.text();
   JSON.parse(json);
-  const key=CURRENT.key||KEY;
   const compressed=CURRENT.compressed!=null?CURRENT.compressed:true;
   const raw2=await encodeSave(json,compressed);
-  localStorage.setItem(key,raw2);
-  log('Save importado y escrito en '+key+'.');
+  await escribirRaw(raw2);
+  log('Save importado y escrito'+(CURRENT.via==='bridge'?' en el juego conectado':'')+'.');
   await escanear();
 });
+/* si el entrenador fue abierto por el botón 🎮 del juego, conectar enseguida */
+if(window.opener&&!window.opener.closed){setStatus('Conectando con el juego…');conectar()}
 escanear();
 </script>
 </body>
