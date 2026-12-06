@@ -174,3 +174,13 @@ anuladas), restaura los temporales al desmarcar; una primera candidata
 MUERTA (index.html sin puente) se descarta y conecta con la siguiente
 (wayward-2026-11-09.html); y la bateria completa (juego, packs reales,
 creador, export) sigue en verde.
+
+Correccion critica (Ajustes con partida en curso): el desplegable "Usar
+paquete de otra chica" del editor "modelo de imagen" usaba impO, un estado
+que solo existia en el componente del creador de personajes. Al abrir
+Ajustes con una partida iniciada, React lanzaba "impO is not defined",
+desmontaba toda la app y quedaba una pantalla negra con solo el boton del
+entrenador. Ahora ese editor tiene su propio estado (impV) alimentado por
+el mismo helper imp(). Reproducido y verificado en jsdom: sin el arreglo el
+arbol de React muere (raiz sin hijos); con el arreglo el panel completo
+renderiza con 0 errores. Bateria completa en verde.
