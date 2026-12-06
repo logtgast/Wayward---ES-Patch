@@ -57,30 +57,32 @@
 
   <h2 style="margin-top:10px">💰 Dinero <span class="tag per">permanente</span></h2>
   <div class="row">
-    <label class="chk"><input type="checkbox" id="chkOro" checked></label>
+    <label class="chk"><input type="checkbox" id="chkOro"></label>
     <span>Oro =</span><input type="number" id="oro" value="999999" min="0" step="1000">
-    <label class="chk"><input type="checkbox" id="chkDeuda" checked> Quitar la deuda (préstamo)</label>
+    <label class="chk"><input type="checkbox" id="chkDeuda"> Quitar la deuda (préstamo)</label>
   </div>
 
   <h2 style="margin-top:14px">📊 Stats del personaje</h2>
   <div class="row">
-    <label class="chk"><input type="checkbox" id="chkStats" checked> Energía / Ánimo al 100<span class="tag tmp">temporal</span></label>
-    <label class="chk"><input type="checkbox" id="chkArousal" checked> Excitación al 100<span class="tag tmp">temporal</span></label>
+    <label class="chk"><input type="checkbox" id="chkStats"> Energía / Ánimo al 100<span class="tag tmp">temporal</span></label>
+    <label class="chk"><input type="checkbox" id="chkArousal"> Excitación al 100<span class="tag tmp">temporal</span></label>
     <label class="chk"><input type="checkbox" id="chkAtrib"> Todos los atributos al 100<span class="tag per">permanente</span></label>
-    <label class="chk"><input type="checkbox" id="chkFatiga" checked> Jugador sin fatiga y stats al 100<span class="tag tmp">temporal</span></label>
+    <label class="chk"><input type="checkbox" id="chkFatiga"> Jugador sin fatiga y stats al 100<span class="tag tmp">temporal</span></label>
   </div>
   <div class="note">Los temporales no bajan mientras estén marcados (se reaplican con cada autoguardado) y al desmarcarlos la chica recupera los valores que tenía antes de activarlos.</div>
 
   <h2 style="margin-top:14px">💌 Sentimientos y humor</h2>
   <div class="row">
-    <label class="chk"><input type="checkbox" id="chkConfianza"> Confianza al 100<span class="tag per">permanente</span></label>
+    <label class="chk"><input type="checkbox" id="chkConfianza"> Confianza = <input type="number" id="conf" value="100" min="0" max="100" style="width:4.5em"> <span class="tag per">permanente</span></label>
     <label class="chk"><input type="checkbox" id="chkRecuerdos"> Recuerdos negativos → contentos e intensos<span class="tag tmp">temporal</span></label>
     <label class="chk"><input type="checkbox" id="chkAnimo"> Fastidio y volatilidad a 0<span class="tag tmp">temporal</span></label>
   </div>
 
   <h2 style="margin-top:14px">🔓 Acepta todo sin titubear <span class="tag tmp">temporal</span></h2>
   <div class="row">
-    <label class="chk"><input type="checkbox" id="chkAcepta" checked> Todas las restricciones a 0 y ánimo favorable en todas las categorías (aunque estuvieran altísimas)</label>
+    <label class="chk"><input type="checkbox" id="chkAcepta"> Todas las restricciones a 0 y ánimo favorable en todas las categorías (aunque estuvieran altísimas)</label>
+    <label class="chk"><input type="checkbox" id="chkSinRestric"> Solo restricciones a 0 (sin tocar su ánimo)<span class="tag tmp">temporal</span></label>
+    <label class="chk"><input type="checkbox" id="chkAnimoFav"> Solo ánimo favorable en todas las categorías (sin tocar restricciones)<span class="tag tmp">temporal</span></label>
   </div>
   <div class="note">Afecta a todos los personajes del guardado y también a las restricciones por cliente (byPatron) y conyugales (marital). Al desmarcarlo se restauran las restricciones que hubiera antes de activarlo.</div>
 </section>
@@ -89,8 +91,7 @@
   <h2>3 · Aplicar</h2>
   <div class="row">
     <button class="primary" id="btnAplicar" disabled>APLICAR Y GUARDAR EN EL JUEGO</button>
-    <label class="chk"><input type="checkbox" id="chkRecargar"> Recargar el juego al aplicar (ver los cambios al instante; al desmarcar algo, vuelve al estado original)</label>
-    <label class="chk"><input type="checkbox" id="chkVivo"> Vigilancia en vivo (reaplicar cada 3 s)</label>
+    <label class="chk"><input type="checkbox" id="chkVivo"> Vigilancia en vivo (mantiene los trucos activos cada 3 s, sin recargar)</label>
   </div>
   <div id="log" class="log">Sin cambios todavía.</div>
   <div class="note"><b>Cómo verlo dentro del juego:</b> los cambios se escriben en el guardado del navegador. Con el juego abierto, entra al menú (<kbd>☰</kbd>) → <b>Cargar partida</b>, o recarga la página del juego. Con la vigilancia activada, el entrenador reaplica los trucos cada vez que el juego autoguarda (así los stats temporales no bajan nunca).</div>
@@ -220,6 +221,35 @@ function zeroRestriction(entry,log){
   if((entry.encouragementClarity??0)!==100){entry.encouragementClarity=100;changed=true}
   return changed;
 }
+function permisosGranulares(s,quitarRestric,animoFavorable){
+  let n=0;
+  eachCharacter(s,c=>{
+    const lat=c.latitude;if(!lat)return;
+    const walk=(obj)=>{
+      if(!obj||typeof obj!=='object')return;
+      for(const k of Object.keys(obj)){
+        const e=obj[k];
+        if(e&&typeof e==='object'){
+          if('restriction'in e||'encouragement'in e){
+            let ch=false;
+            if(quitarRestric){
+              if((e.restriction??0)!==0){e.restriction=0;ch=true}
+              if((e.restrictionClarity??0)!==0){e.restrictionClarity=0;ch=true}
+            }
+            if(animoFavorable){
+              if((e.encouragement??0)!==100){e.encouragement=100;ch=true}
+              if((e.encouragementClarity??0)!==100){e.encouragementClarity=100;ch=true}
+            }
+            if(ch)n++;
+          }
+          else walk(e);
+        }
+      }
+    };
+    walk(lat.byCategory);walk(lat.marital);walk(lat.byPatron);
+  });
+  return n;
+}
 function acceptEverything(s,log){
   let n=0;
   eachCharacter(s,c=>{
@@ -262,7 +292,7 @@ function applyCheats(st,opts,log){
       }
       if(m)changes.push((c.name||c.id)+': '+m+' atributos a 100');
     }
-    if(opts.confianza&&c.relationship&&c.relationship.trust!==100){c.relationship.trust=100;changes.push((c.name||c.id)+': confianza 100')}
+    if(opts.confianzaVal!=null&&c.relationship&&c.relationship.trust!==opts.confianzaVal){c.relationship.trust=opts.confianzaVal;changes.push((c.name||c.id)+': confianza '+opts.confianzaVal)}
     if(opts.recuerdos&&Array.isArray(c.moments)){
       let m=0;
       for(const mom of c.moments){
@@ -285,6 +315,10 @@ function applyCheats(st,opts,log){
     const n=acceptEverything(s,log);
     if(n)changes.push('acepta todo: '+n+' restricciones anuladas');
   }
+  if(opts.sinRestric||opts.animoFav){
+    const n=permisosGranulares(s,opts.sinRestric,opts.animoFav);
+    if(n)changes.push('permisos: '+n+' entradas ajustadas');
+  }
   if(opts.sinFatiga&&s.player){
     if(s.player.fatigue){s.player.fatigue=0;changes.push('jugador: fatiga 0')}
     if(s.player.stats){
@@ -299,8 +333,8 @@ function applyCheats(st,opts,log){
 }
 
 /* ---------- temporales: instantánea al activar, restauración al desactivar ---------- */
-const TEMPORALES=['stats','arousal','recuerdos','animo','sinFatiga','acepta'];
-const NOMBRE_OPT={stats:'Energía/Ánimo',arousal:'Excitación',recuerdos:'Recuerdos',animo:'Fastidio/Volatilidad',sinFatiga:'Fatiga/stats del jugador',acepta:'Acepta todo (restricciones)'};
+const TEMPORALES=['stats','arousal','recuerdos','animo','sinFatiga','acepta','sinRestric','animoFav'];
+const NOMBRE_OPT={stats:'Energía/Ánimo',arousal:'Excitación',recuerdos:'Recuerdos',animo:'Fastidio/Volatilidad',sinFatiga:'Fatiga/stats del jugador',acepta:'Acepta todo (restricciones)',sinRestric:'Solo restricciones a 0',animoFav:'Solo ánimo favorable'};
 let SNAPS={};
 function capturarSnap(s,opt){
   const snap={chars:{}};
@@ -309,7 +343,7 @@ function capturarSnap(s,opt){
     else if(opt==='arousal')snap.chars[id]={arousal:c.stats?c.stats.arousal:null};
     else if(opt==='recuerdos')snap.chars[id]={moments:clonar(c.moments)};
     else if(opt==='animo')snap.chars[id]={annoyance:c.annoyance,volatility:c.volatility};
-    else if(opt==='acepta')snap.chars[id]={lat:clonar(c.latitude)};
+    else if(opt==='acepta'||opt==='sinRestric'||opt==='animoFav')snap.chars[id]={lat:clonar(c.latitude)};
   });
   if(opt==='sinFatiga'&&s.player)snap.player={fatigue:s.player.fatigue,stats:clonar(s.player.stats)};
   return snap;
@@ -328,7 +362,7 @@ function restaurarOpt(s,opt,changes){
     }else if(opt==='animo'){
       if(d.annoyance!=null)c.annoyance=d.annoyance;
       if(d.volatility!=null)c.volatility=d.volatility;
-    }else if(opt==='acepta'){
+    }else if(opt==='acepta'||opt==='sinRestric'||opt==='animoFav'){
       if(d.lat)c.latitude=d.lat;
     }
   });
@@ -347,6 +381,7 @@ function log(msg){logEl.textContent=msg+'\n'+logEl.textContent}
 let CURRENT={key:null,via:null,compressed:false,st:null};
 let CANDS=[];
 let BRIDGE=null; /* ventana del juego conectada por mensajería */
+let LIVESUP=false; /* el juego expone su store: aplicar en vivo sin recargar */
 
 function setStatus(t){$('estadoBridge').textContent=t}
 
@@ -501,7 +536,6 @@ async function escribirRaw(raw2){
   localStorage.setItem(CURRENT.key,raw2);
 }
 async function aplicar(auto){
-  if(!CURRENT.st){await detectar();if(!CURRENT.st)return}
   const opts={
     oro:$('chkOro').checked?Math.max(0,Math.floor(+$('oro').value||0)):null,
     quitarDeuda:$('chkDeuda').checked,
@@ -509,12 +543,27 @@ async function aplicar(auto){
     arousal:$('chkArousal').checked,
     atributos:$('chkAtrib').checked,
     sinFatiga:$('chkFatiga').checked,
-    confianza:$('chkConfianza').checked,
+    confianzaVal:$('chkConfianza').checked?Math.max(0,Math.min(100,Math.floor(+$('conf').value||0))):null,
     recuerdos:$('chkRecuerdos').checked,
     animo:$('chkAnimo').checked,
     acepta:$('chkAcepta').checked,
+    sinRestric:$('chkSinRestric').checked,
+    animoFav:$('chkAnimoFav').checked,
   };
-  const s=gameState(CURRENT.st);
+  /* modo EN VIVO: leer el estado del juego en marcha, mutarlo y devolverselo
+     sin recargar (por mensajeria, igual que el propio juego al cargar partida). */
+  let live=false,s=null;
+  if(CURRENT.via==='bridge'&&BRIDGE&&!BRIDGE.closed){
+    const pr=await bridgeRequest('pinglive');
+    if(pr&&pr.type==='liveok'&&pr.live){
+      const r=await bridgeRequest('readlive');
+      if(r&&r.type==='live'&&r.state){live=true;s=r.state;LIVESUP=true}
+    }
+  }
+  if(!live){
+    if(!CURRENT.st){await detectar();if(!CURRENT.st)return}
+    s=gameState(CURRENT.st);
+  }
   if(!s){log('El save no tiene la estructura esperada.');return}
   const cambios=[];
   /* 1) desmarcadas ahora: restaurar su instantánea */
@@ -526,21 +575,26 @@ async function aplicar(auto){
     if(opts[opt]&&!SNAPS[opt])SNAPS[opt]=capturarSnap(s,opt);
   }
   try{
-    const before=JSON.stringify(CURRENT.st);
-    const changes=applyCheats(CURRENT.st,opts,m=>cambios.push(m));
-    const after=JSON.stringify(CURRENT.st);
+    const before=JSON.stringify(s);
+    const changes=applyCheats({state:{state:s}},opts,m=>cambios.push(m));
+    const after=JSON.stringify(s);
     if(before===after&&!cambios.length){
       if(!auto)log('['+new Date().toLocaleTimeString()+'] Sin nada que cambiar (ya estaba aplicado).');
       return;
     }
+    if(live){
+      const r=await bridgeRequest('livepatch',{state:JSON.stringify(s)});
+      if(r&&r.type==='patched'){
+        log('['+new Date().toLocaleTimeString()+'] ✔ Aplicado EN VIVO (sin recargar):\n  '+cambios.join('\n  '));
+        return;
+      }
+      log('['+new Date().toLocaleTimeString()+'] ✖ El juego no aceptó el cambio en vivo ('+((r&&r.message)||'sin respuesta')+'). Se escribe en el disco: recarga (F5) o «Cargar partida» para verlo.');
+    }
+    CURRENT.st.state.state=s;
     const raw2=await encodeSave(JSON.stringify(CURRENT.st),CURRENT.compressed);
     await escribirRaw(raw2);
     CURRENT.raw=raw2;
-    if(CURRENT.via==='bridge'&&$('chkRecargar')&&$('chkRecargar').checked){
-      try{BRIDGE.postMessage({__wwTrainer:1,action:'reload',nonce:'rl'+Math.random()},'*')}catch(e){}
-      log('El juego se recarga para que los cambios se vean al instante…');
-    }
-    log('['+new Date().toLocaleTimeString()+'] ✔ '+(cambios.length?'Guardado modificado y escrito:\n  '+cambios.join('\n  '):'Sin cambios de valores.'));
+    log('['+new Date().toLocaleTimeString()+'] ✔ '+(cambios.length?'Guardado modificado y escrito (recarga o «Cargar partida» para verlo):\n  '+cambios.join('\n  '):'Sin cambios de valores.'));
     await detectar();
   }catch(e){
     log('['+new Date().toLocaleTimeString()+'] ✖ ERROR: '+e.message+(e.stack?'\n'+e.stack.split('\n')[1]:''));
@@ -554,7 +608,7 @@ function encolarAplicar(auto){
   aplicarChain=p.catch(()=>{});
   return p;
 }
-for(const id of ['chkStats','chkArousal','chkRecuerdos','chkAnimo','chkFatiga','chkAcepta']){
+for(const id of ['chkStats','chkArousal','chkRecuerdos','chkAnimo','chkFatiga','chkAcepta','chkSinRestric','chkAnimoFav']){
   $(id).addEventListener('change',()=>encolarAplicar(false));
 }
 /* vigilancia en vivo: si el juego autoguarda, reaplicar */
@@ -567,6 +621,7 @@ function vigilar(){
   if($('chkVivo').checked){
     lastRaw=null;
     vivoTimer=setInterval(async()=>{
+      if(CURRENT.via==='bridge'&&LIVESUP){await encolarAplicar(true);return}
       if(!CURRENT.st)return;
       const raw=await leerUltimoRaw();
       if(!raw)return;
@@ -578,7 +633,7 @@ function vigilar(){
         lastRaw=null; /* releer el próximo tick (el entrenador acaba de escribir) */
       }
     },3000);
-    log('Vigilancia en vivo ACTIVADA.');
+    log('Vigilancia en vivo ACTIVADA'+(LIVESUP?' (en vivo, sin recargas).':'.'))
   }else{
     clearInterval(vivoTimer);vivoTimer=null;
     log('Vigilancia en vivo desactivada.');

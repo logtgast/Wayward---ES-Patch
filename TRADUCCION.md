@@ -184,3 +184,41 @@ entrenador. Ahora ese editor tiene su propio estado (impV) alimentado por
 el mismo helper imp(). Reproducido y verificado en jsdom: sin el arreglo el
 arbol de React muere (raiz sin hijos); con el arreglo el panel completo
 renderiza con 0 errores. Bateria completa en verde.
+
+## Aplicacion EN VIVO sin recargas (patch13)
+
+Queja del usuario: el modo anterior "recargar al aplicar" recargaba la pagina
+cada pocos segundos (parpadeo constante) y destruia el progreso en el juego
+(las acciones previas ya no se podian deshacer). Solucion definitiva: el
+puente del juego ahora EXPONE el store zustand del juego (window.__wwGame, el
+mismo mecanismo que usa el propio juego al cargar una partida) y acepta tres
+acciones nuevas: pinglive, readlive y livepatch. El entrenador, al aplicar:
+lee el estado FRESCO del juego en marcha (readlive), aplica los trucos sobre
+el, y se lo devuelve con livepatch, que hace setState sobre el store: React
+re-renderiza al instante y el juego persiste solo, SIN recargar nunca la
+pagina. Los temporales tambien funcionan en vivo: al desmarcar se restaura la
+instantanea previa sobre el store, tambien sin recargar. Si el juego no
+expusiera el store (version antigua del archivo), el entrenador avisa y cae
+al camino de escritura en disco de siempre.
+
+Nueva capa patch13 (index.html): window.__wwGame=ae antes de la suscripcion
+del store + acciones pinglive/readlive/livepatch en el puente.
+
+Otras mejoras del entrenador en esta ronda, a peticion del usuario:
+- TODAS las casillas de trucos van APAGADAS por defecto (habra partidas en
+  las que no se quieren activas al abrir).
+- Nueva opcion permanente "Confianza = N" (0-100, por defecto 100) sobre
+  relationship.trust de cada chica.
+- Nuevas opciones TEMPORALES de permisos granulares: "Solo restricciones a 0"
+  (anula las restricciones de latitud sin tocar el animo) y "Solo animo
+  favorable" (pone el animo a 100 en todas las categorias sin tocar las
+  restricciones). Ambas con instantanea/restauracion como el resto de
+  temporales, y se aplican sobre byCategory, marital y byPatron.
+
+Verificado en jsdom: save sintetico de ~978 KB con entradas de latitud
+sinteticas (oro 999999, confianza 80, restriccion 0, animo 100; al desmarcar
+los temporales todo vuelve al valor original sin recargas y el oro permanece);
+puente con modo en vivo (oro/stats/restricciones aplicados por livepatch y
+restaurados al desmarcar); fallback de conexion con juego sin store; juego
+real cargando el save trucado con el oro visible en la interfaz (0 errores);
+y la bateria completa del juego/packs/creador en verde.
