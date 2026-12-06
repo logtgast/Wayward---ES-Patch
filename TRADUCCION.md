@@ -38,3 +38,24 @@ El creador de personajes estaba limitado por la generación de imágenes: crear 
 Verificación: acorn tras cada parcheo; arnés jsdom con pack de prueba servido por la vía legítima (`images-2026-11-09.js`): el desplegable lista a Pippa, el cambio persiste en `inputs.imageModel`, la partida arranca con el arquetipo portando `imageModel`, el export produce el formato correcto (`custom_<id>__<resto>`, imagePath intacto, `characters:[custom_<id>]`, `packId: derived_<id>_<origen>`) y la batería completa (arranque ES, partida, build EN, save EN→ES) se mantiene en 0 errores.
 
 **Vista previa desde el paquete prestado**: en la zona de vista previa del creador, al haber elegido un paquete prestado aparece el botón "Ver imágenes del paquete de <chica> — sin servidor". Carga la imagen principal y una tira de miniaturas (hasta 8 entradas, priorizando retratos) directamente desde las entradas del paquete resueltas con la misma vía que el juego en partida (`jy`/`d_`), sin tocar el servidor de imágenes. Sirve para confirmar que el paquete se carga y resuelve bien antes de empezar la partida; si no hay entradas cargadas avisa con el motivo.
+
+## Resolucion de imagenes sin servidor (fallback de pack prestado)
+
+Sintoma corregido: jugando sin backend de imagenes con un personaje que
+presta un pack (p. ej. el de Pippa), la imagen se quedaba estatica en la
+primera foto. Causa: la busqueda de imagen (`jy`) solo consultaba la
+particion exacta `personaje|tipo|tarea/escena/look`; si la combinacion
+exacta de la partida no existia en el pack devolvia null y, sin servidor
+que generase la imagen, el panel conservaba la ultima foto.
+
+Correccion: cuando NO hay backend, si la particion exacta esta vacia se
+fusionan todas las particiones del mismo personaje del pack y el scorer
+existente (`kM`/`yst`, que penaliza tipo -5000, atuendo -800, sala -300)
+elige la entrada mas parecida. Con backend activo el comportamiento
+original no cambia (el servidor genera lo que falte).
+
+Verificado con e2e en jsdom sin backend: estado inicial `task-idle`
+ausente del pack muestra el mejor match (antes: nada); escena de bano
+muestra su entrada exacta; 2 imagenes distintas durante la partida, 0
+errores. Bateria de regresion completa (flujo ES, flujo EN, save EN en
+ES, preview del pack, export de pack derivado): 0 errores.
