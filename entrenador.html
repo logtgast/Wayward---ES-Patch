@@ -733,8 +733,8 @@ $('selSave').addEventListener('change',detectar);
 $('btnAplicar').addEventListener('click',()=>encolarAplicar(false));
 
 /* ---------- 4 · modificador manual ---------- */
-const ETIQUETA={'stats.energy':'Energía','stats.mood':'Ánimo','stats.arousal':'Excitación','attributes.strength':'Fuerza','attributes.deftness':'Destreza','attributes.vigor':'Vigor','attributes.wit':'Ingenio','attributes.composure':'Entereza','attributes.charm':'Encanto','attributes.honesty':'Honestidad','attributes.libido':'Libido','attributes.loyalty':'Lealtad','attributes.caution':'Prudencia','attributes.openness':'Apertura','attributes.confidence':'Temple','skills.cooking':'Cocina','skills.serving':'Servicio','affinities.romantic':'Romántico','affinities.oral':'Oral','affinities.vaginal':'Vaginal','affinities.anal':'Anal','affinities.breast':'Pechos','affinities.exhibition':'Exhibicionismo','affinities.dominance':'Control','affinities.prostitution':'Prostitución','affinities.drinking':'Bebiendo','affinities.taboo':'Prohibido','leanMix.loyalty':'Lealtad (inclinación)','leanMix.honesty':'Honestidad (inclinación)','leanMix.modesty':'Recato (inclinación)','leanMix.wanting':'Deseo (inclinación)','relationship.trust':'Confianza','relationship.patronInteractionsEncouraged':'Ánimo con patronos','selfConcept.openness':'Apertura (concepto propio)','selfConcept.confidence':'Temple (concepto propio)','intoxication.level':'Embriaguez (nivel)','intoxication.drinksToday':'Bebidas hoy','intoxication.peakToday':'Pico de embriaguez hoy','annoyance':'Fastidio','volatility':'Volatilidad','raising':'Crianza','busyUntilSlot':'Ocupada hasta (turno)','name':'Nombre','outfit':'Atuendo','lean':'Inclinación','currentTask':'Tarea actual','growthRates.openness.increase':'Apertura: subida/día','growthRates.openness.decrease':'Apertura: bajada/día','growthRates.confidence.increase':'Temple: subida/día','growthRates.confidence.decrease':'Temple: bajada/día','orgasmsToday':'Orgasmos hoy','lastOrgasmSlot':'Última corrida (turno)','lastSexStageSlot':'Último acto (turno)','lastSexStageLoad':'Carga del último acto','sexLoadToday':'Carga sexual hoy','sexStagesToday':'Actos sexuales hoy','tabooWarming':'Calentamiento del tabú','traitsAtGeneration.openness':'Apertura (generación)','traitsAtGeneration.confidence':'Temple (generación)','purse':'Su bolsa (dinero personal)'};
-const MOD_GRUPO={stats:'📊 Stats',attributes:'💪 Atributos',skills:'🍽 Habilidades',affinities:'❤ Afinidades (gustos)',leanMix:'🧭 Inclinación',relationship:'💍 Relación',selfConcept:'🪞 Concepto propio',intoxication:'🍺 Embriaguez',growthRates:'📈 Ritmo de cambio',soreness:'🩹 Dolor muscular (cuerpo)','__texto':'✏ Texto','__rest':'⚙ Otros',conditioning:'🩹 Acostumbrada (cuerpo)',picks:'🎚 Lo que elegiste al crearla'};
+const ETIQUETA={'stats.energy':'Energía','stats.mood':'Ánimo','stats.arousal':'Excitación','attributes.strength':'Fuerza','attributes.deftness':'Destreza','attributes.vigor':'Vigor','attributes.wit':'Ingenio','attributes.composure':'Entereza','attributes.charm':'Encanto','attributes.honesty':'Honestidad','attributes.libido':'Libido','attributes.loyalty':'Lealtad','attributes.caution':'Prudencia','attributes.openness':'Apertura','attributes.confidence':'Temple','skills.cooking':'Cocina','skills.serving':'Servicio','affinities.romantic':'Romántico','affinities.oral':'Oral','affinities.vaginal':'Vaginal','affinities.anal':'Anal','affinities.breast':'Pechos','affinities.exhibition':'Exhibicionismo','affinities.dominance':'Control','affinities.prostitution':'Prostitución','affinities.drinking':'Bebiendo','affinities.taboo':'Prohibido','leanMix.loyalty':'Lealtad (inclinación)','leanMix.honesty':'Honestidad (inclinación)','leanMix.modesty':'Recato (inclinación)','leanMix.wanting':'Deseo (inclinación)','relationship.trust':'Confianza','relationship.patronInteractionsEncouraged':'Ánimo con patronos','selfConcept.openness':'Apertura (concepto propio)','selfConcept.confidence':'Temple (concepto propio)','intoxication.level':'Embriaguez (nivel)','intoxication.drinksToday':'Bebidas hoy','intoxication.peakToday':'Pico de embriaguez hoy','annoyance':'Fastidio','volatility':'Volatilidad','raising':'Crianza','busyUntilSlot':'Ocupada hasta (turno)','name':'Nombre','outfit':'Atuendo','lean':'Inclinación','currentTask':'Tarea actual','growthRates.openness.increase':'Apertura: subida/día','growthRates.openness.decrease':'Apertura: bajada/día','growthRates.confidence.increase':'Temple: subida/día','growthRates.confidence.decrease':'Temple: bajada/día','orgasmsToday':'Orgasmos hoy','lastOrgasmSlot':'Última corrida (turno)','lastSexStageSlot':'Último acto (turno)','lastSexStageLoad':'Carga del último acto','sexLoadToday':'Carga sexual hoy','sexStagesToday':'Actos sexuales hoy','tabooWarming':'Calentamiento del tabú','traitsAtGeneration.openness':'Apertura (generación)','traitsAtGeneration.confidence':'Temple (generación)','purse':'Su bolsa (dinero personal)','service':'Servicio','fame':'Fama','scandal':'Escándalo','notoriety':'Notoriedad (multiplicador)','renown':'Renombre (multiplicador)'};
+const MOD_GRUPO={stats:'📊 Stats',attributes:'💪 Atributos',skills:'🍽 Habilidades',affinities:'❤ Afinidades (gustos)',leanMix:'🧭 Inclinación',relationship:'💍 Relación',selfConcept:'🪞 Concepto propio',intoxication:'🍺 Embriaguez',growthRates:'📈 Ritmo de cambio',soreness:'🩹 Dolor muscular (cuerpo)','__texto':'✏ Texto','__rest':'⚙ Otros',conditioning:'🩹 Acostumbrada (cuerpo)',picks:'🎚 Lo que elegiste al crearla',service:'🗣 Servicio',fame:'🌟 Fama',scandal:'🔥 Escándalo',notoriety:'⚙ Notoriedad',renown:'⚙ Renombre'};
 const GRUPO_DESC={
  stats:'Su estado de hoy: cuánto le queda de noche, cómo se siente por dentro, qué tan excitada está (todo 0–100).',
  attributes:'Las cualidades con las que nace: seis aptitudes, su apetito, y su apertura y temple (0–100). No cambian solas al jugar.',
@@ -749,7 +749,12 @@ const GRUPO_DESC={
  conditioning:'Qué partes de su cuerpo se han acostumbrado a ser usadas (0–100): cuanto más acostumbrada, menos le duelen los actos sobre esa parte.',
  picks:'Los deslizadores que marcaste al crearla (recatada/atrevida, tímida/temeraria…). Mueven su punto de partida.',
  '__texto':'Campos de texto: nombre, ropa, tarea.',
- '__rest':'Otros campos internos del guardado.'
+ '__rest':'Otros campos internos del guardado.',
+ service:'La reputación de servicio de la taberna (0–100).',
+ fame:'La fama de la casa (0–100).',
+ scandal:'El escándalo que la rodea (0–100).',
+ notoriety:'Multiplicador interno del escándalo.',
+ renown:'Multiplicador interno de la fama.'
 };
 const EXPLICA={
  'stats.energy':'Cuánto le queda esta noche (0–100).',
@@ -799,6 +804,11 @@ const EXPLICA={
  'growthRates.confidence.decrease':'Cuánto baja su temple por día.',
 };
 EXPLICA['purse']='El dinero personal que lleva ella encima (monedas). Se llena con las propinas que le tocan.';
+EXPLICA['service']='Cómo de bien atiende la casa (0–100): pobre, adecuado, respetado, querido. Los hombres bien servidos la suben; en ella entra más gente.';
+EXPLICA['fame']='Cuánto ha llegado el nombre de la casa (0–100): oscura, local, conocida, famosa. Vienen más hombres y más desconocidos.';
+EXPLICA['scandal']='Lo que el pueblo dice de ella (0–100): desconocida, susurrada, comentada, notoria, infame, una leyenda. Se desvanece si no les da nada nuevo.';
+EXPLICA['notoriety']='Multiplicador interno del escándalo.';
+EXPLICA['renown']='Multiplicador interno de la fama.';
 EXPLICA['conditioning']='Cuánto tiene acostumbrada esa parte del cuerpo (0–100). A mayor valor, menos dolor y más aguante.';
 function explicaDe(path){
   const p=path.join('.');if(EXPLICA[p])return EXPLICA[p];
@@ -818,6 +828,7 @@ function rangoDe(path){
   if(p.startsWith('soreness.'))return[0,100];
   if(p==='volatility'||p==='raising')return[0,100];
   if(p.startsWith('conditioning.'))return[0,100];
+  if(p==='service'||p==='fame'||p==='scandal')return[0,100];
   return null;
 }
 const MOD_SKIP=new Set(['latitude','moments','notedMoments','feelings','id','archetypeId','latentTraits','noticedLatentTraits']);
@@ -850,7 +861,14 @@ async function escribirEstadoFresco(r,cambios,titulo){
   return true;
 }
 let MOD_TARGET=null; /* {kind:'char',id} | {kind:'player'} | {kind:'patrons'} */
-function raizDe(s,t){if(!t)return null;if(t.kind==='player')return s.player;if(t.kind==='patrons')return Array.isArray(s.patronRecords)?s.patronRecords:(s.patronRecords??[]);return s.characters&&s.characters[t.id]}
+function objetivoDe(v){return v==='__player'?{kind:'player'}:v==='__patrons'?{kind:'patrons'}:v==='__tavern'?{kind:'tavern'}:{kind:'char',id:v}}
+function raizDe(s,t){
+  if(!t)return null;
+  if(t.kind==='player')return s.player;
+  if(t.kind==='patrons')return Array.isArray(s.patronRecords)?s.patronRecords:(s.patronRecords??[]);
+  if(t.kind==='tavern'){if(!s.tavernReputation||typeof s.tavernReputation!=='object')s.tavernReputation={};return s.tavernReputation}
+  return s.characters&&s.characters[t.id];
+}
 function construirFormulario(raiz,target){
   MOD_TARGET=target||MOD_TARGET;const cont=$('modForm');cont.innerHTML='';
   if(Array.isArray(raiz)){cont.innerHTML='<div class="note">Esto es una lista (no campos sueltos): edítala con el JSON avanzado de abajo.</div>';const ta=$('modJson');if(ta)ta.value=JSON.stringify(raiz,null,2);return}
@@ -901,8 +919,9 @@ $('btnModCargar').addEventListener('click',async()=>{
     const ids=[];eachCharacter(r.s,(c,id)=>{ids.push(id);const o=document.createElement('option');o.value=id;o.textContent=(c.name||id)+(c.id?' ('+c.id+')':'');sel.appendChild(o)});
     {const o=document.createElement('option');o.value='__player';o.textContent='👤 Tú (protagonista)';sel.appendChild(o);ids.push('__player')}
     {const o=document.createElement('option');o.value='__patrons';o.textContent='🎀 Registros de patronos (JSON)';sel.appendChild(o);ids.push('__patrons')}
+    {const o=document.createElement('option');o.value='__tavern';o.textContent='🏠 Reputación de la taberna';sel.appendChild(o);ids.push('__tavern')}
     if(prev&&ids.includes(prev))sel.value=prev;
-    const tgt=sel.value==='__player'?{kind:'player'}:sel.value==='__patrons'?{kind:'patrons'}:{kind:'char',id:sel.value};
+    const tgt=objetivoDe(sel.value);
     const c=raizDe(r.s,tgt);
     if(!c){log('Modificador: no pude leer ese objetivo.');return}
     construirFormulario(c,tgt);
@@ -910,14 +929,14 @@ $('btnModCargar').addEventListener('click',async()=>{
   }catch(e){log('✖ Modificador: '+e.message)}
 });
 $('selModChar').addEventListener('change',async()=>{
-  try{const r=await estadoFresco();if(!r)return;const v=$('selModChar').value;
-    const tgt=v==='__player'?{kind:'player'}:v==='__patrons'?{kind:'patrons'}:{kind:'char',id:v};
+  try{const r=await estadoFresco();if(!r)return;
+    const tgt=objetivoDe($('selModChar').value);
     const c=raizDe(r.s,tgt);if(c)construirFormulario(c,tgt)}catch(e){log('✖ Modificador: '+e.message)}
 });
 $('btnModAplicar').addEventListener('click',async()=>{
   try{
     const id=$('selModChar').value;if(!id){log('Modificador: carga primero los campos.');return}
-    const tgt=id==='__player'?{kind:'player'}:id==='__patrons'?{kind:'patrons'}:{kind:'char',id};
+    const tgt=objetivoDe(id);
     const r=await estadoFresco();if(!r){log('Modificador: sin partida detectada.');return}
     const c=raizDe(r.s,tgt);if(!c){log('Modificador: ese objetivo ya no está en la partida.');return}
     const cambios=[];
@@ -934,7 +953,7 @@ $('btnModAplicar').addEventListener('click',async()=>{
       }
     }
     if(!cambios.length){log('Modificador: sin cambios que aplicar.');return}
-    const nombre=id==='__player'?'Tú (protagonista)':id==='__patrons'?'Registros de patronos':String((c&&c.name)||id);
+    const nombre=id==='__player'?'Tú (protagonista)':id==='__patrons'?'Registros de patronos':id==='__tavern'?'Reputación de la taberna':String((c&&c.name)||id);
     await escribirEstadoFresco(r,cambios,'Modificador ('+nombre+')');
     const c2=raizDe(r.s,tgt);if(c2)construirFormulario(c2,tgt);
   }catch(e){log('✖ Modificador: '+e.message)}
@@ -944,11 +963,12 @@ $('btnModJson').addEventListener('click',async()=>{
     const id=$('selModChar').value;if(!id){log('Modificador: carga primero los campos.');return}
     const obj=JSON.parse($('modJson').value);
     if(obj==null||typeof obj!=='object')throw new Error('el JSON debe ser un objeto o una lista');
-    const tgt=id==='__player'?{kind:'player'}:id==='__patrons'?{kind:'patrons'}:{kind:'char',id};
+    const tgt=objetivoDe(id);
     const r=await estadoFresco();if(!r){log('Modificador: sin partida detectada.');return}
     let nombre;
     if(tgt.kind==='player'){if(Array.isArray(obj))throw new Error('el protagonista debe ser un objeto');r.s.player=obj;nombre='Tú (protagonista)'}
     else if(tgt.kind==='patrons'){if(!Array.isArray(obj))throw new Error('los registros de patronos deben ser una lista');r.s.patronRecords=obj;nombre='Registros de patronos'}
+    else if(tgt.kind==='tavern'){if(Array.isArray(obj))throw new Error('la reputación debe ser un objeto');r.s.tavernReputation=obj;nombre='Reputación de la taberna'}
     else{if(Array.isArray(obj))throw new Error('la chica debe ser un objeto');if(!r.s.characters||!(id in r.s.characters))throw new Error('esa chica ya no está en la partida');r.s.characters[id]=obj;nombre=obj.name||id}
     await escribirEstadoFresco(r,['objeto completo reemplazado'],'Modificador JSON ('+nombre+')');
     construirFormulario(obj,tgt);

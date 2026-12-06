@@ -319,3 +319,29 @@ CALCULADOS, no editables directamente (se mueven editando sus fuentes):
 Verificado en jsdom: editar la fatiga del protagonista via formulario,
 visibilidad de purse/conditioning en la ficha de la chica, y la bateria
 completa en verde con 0 errores.
+
+## Reputacion de la taberna en el modificador
+
+Nuevo objetivo no-persona en el desplegable del modificador manual:
+«🏠 Reputacion de la taberna» (__tavern). Muestra y permite editar el
+panel de Reputacion del juego (Escandalo / Servicio / Fama) en vivo o
+sobre el save, igual que las chicas o el protagonista.
+
+Ejes editables con rango 0-100:
+- Servicio: calidad del servicio de la casa (etiquetas Pobre/Adecuado/...).
+- Fama: que tan conocida esta la taberna (Local/Conocida/Famosa).
+- Escandalo: cuantas habladurias negativas corren sobre el lugar.
+
+Multiplicadores internos (con descripcion en la ficha):
+- Notoriedad (notoriety): multiplicador interno del escandalo.
+- Renombre (renown): multiplicador interno de la fama.
+
+El array heard[] de rumores queda disponible via el editor JSON
+avanzado del objetivo. La raiz se crea automaticamente si el save
+aun no tiene tavernReputation. Nota: estos tres ejes decaen
+naturalmente con el paso de los dias durante el juego (decaimiento
+multiplicativo visto en el codigo); fijarlos aqui los reinserta pero
+el juego seguira descontandolos cada dia.
+
+Verificado en jsdom: escandalo=66 via formulario con fama intacta,
+mismo flujo en vivo y en save; bateria completa en verde con 0 errores.
