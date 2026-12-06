@@ -222,3 +222,25 @@ puente con modo en vivo (oro/stats/restricciones aplicados por livepatch y
 restaurados al desmarcar); fallback de conexion con juego sin store; juego
 real cargando el save trucado con el oro visible en la interfaz (0 errores);
 y la bateria completa del juego/packs/creador en verde.
+
+## Sin saciedad + inspector traducido
+
+El usuario informo de acciones rechazadas pese a tener «acepta sin titubear»
+activo: el inspector de aceptacion mostraba el modificador «sated» restando
+casi 100 puntos (la chica seguia «saciada» de la ultima vez, con su
+corrida/cansancio/dolor almacenados en el save). Nuevo truco TEMPORAL
+«Sin saciedad» en el entrenador: borra de cada chica lastOrgasmSlot,
+lastSexStageSlot/Load, sexLoadToday, sexStagesToday y soreness (los campos
+que alimentan la saciedad y el dolor), con instantanea y restauracion exacta
+al desmarcar, tambien en vivo. Ademas quedaban etiquetas del inspector de
+aceptacion (panel de desarrollador) sin traducir: mood, arousal, cycle,
+spent, restless, depletion, annoyance, affinity, aversion, intoxication,
+sated, identity strain, making amends, dare base, pushed away (backfire) y
+pressureLevel/latent; las 16 traducidas con reemplazos dirigidos de
+ocurrencia unica, sin tocar valores de estado.
+
+Verificado en jsdom: save sintetico de ~980 KB con saciedad pregenerada
+(lastOrgasmSlot 4, soreness {breasts:35,legs:20}): al aplicar queda nula y al
+desmarcar se restaura campo a campo; bateria completa (puente en vivo,
+fallback, juego real con save trucado, Ajustes, arranque y migracion
+EN->ES) en verde con 0 errores.

@@ -83,6 +83,7 @@
     <label class="chk"><input type="checkbox" id="chkAcepta"> Todas las restricciones a 0 y ánimo favorable en todas las categorías (aunque estuvieran altísimas)</label>
     <label class="chk"><input type="checkbox" id="chkSinRestric"> Solo restricciones a 0 (sin tocar su ánimo)<span class="tag tmp">temporal</span></label>
     <label class="chk"><input type="checkbox" id="chkAnimoFav"> Solo ánimo favorable en todas las categorías (sin tocar restricciones)<span class="tag tmp">temporal</span></label>
+    <label class="chk"><input type="checkbox" id="chkSinSated"> Sin saciedad: olvida el cansancio/resentimiento sexual (acepta sin titubear aunque esté «saciada»)<span class="tag tmp">temporal</span></label>
   </div>
   <div class="note">Afecta a todos los personajes del guardado y también a las restricciones por cliente (byPatron) y conyugales (marital). Al desmarcarlo se restauran las restricciones que hubiera antes de activarlo.</div>
 </section>
@@ -319,6 +320,20 @@ function applyCheats(st,opts,log){
     const n=permisosGranulares(s,opts.sinRestric,opts.animoFav);
     if(n)changes.push('permisos: '+n+' entradas ajustadas');
   }
+  if(opts.sinSated){
+    let n=0;
+    eachCharacter(s,c=>{
+      let m=0;
+      if(c.lastOrgasmSlot!=null){c.lastOrgasmSlot=null;m++}
+      if(c.lastSexStageSlot!=null){c.lastSexStageSlot=null;m++}
+      if(c.lastSexStageLoad!=null){c.lastSexStageLoad=0;m++}
+      if(c.sexLoadToday){c.sexLoadToday=0;m++}
+      if(c.sexStagesToday){c.sexStagesToday=0;m++}
+      if(c.soreness&&typeof c.soreness==='object'){c.soreness={};m++}
+      if(m)n++;
+    });
+    if(n)changes.push('sin saciedad: '+n+' chica(s) olvidan el cansancio/resentimiento sexual (aceptan sin titubear)');
+  }
   if(opts.sinFatiga&&s.player){
     if(s.player.fatigue){s.player.fatigue=0;changes.push('jugador: fatiga 0')}
     if(s.player.stats){
@@ -333,8 +348,8 @@ function applyCheats(st,opts,log){
 }
 
 /* ---------- temporales: instantánea al activar, restauración al desactivar ---------- */
-const TEMPORALES=['stats','arousal','recuerdos','animo','sinFatiga','acepta','sinRestric','animoFav'];
-const NOMBRE_OPT={stats:'Energía/Ánimo',arousal:'Excitación',recuerdos:'Recuerdos',animo:'Fastidio/Volatilidad',sinFatiga:'Fatiga/stats del jugador',acepta:'Acepta todo (restricciones)',sinRestric:'Solo restricciones a 0',animoFav:'Solo ánimo favorable'};
+const TEMPORALES=['stats','arousal','recuerdos','animo','sinFatiga','acepta','sinRestric','animoFav','sinSated'];
+const NOMBRE_OPT={stats:'Energía/Ánimo',arousal:'Excitación',recuerdos:'Recuerdos',animo:'Fastidio/Volatilidad',sinFatiga:'Fatiga/stats del jugador',acepta:'Acepta todo (restricciones)',sinRestric:'Solo restricciones a 0',animoFav:'Solo ánimo favorable',sinSated:'Sin saciedad'};
 let SNAPS={};
 function capturarSnap(s,opt){
   const snap={chars:{}};
@@ -344,6 +359,7 @@ function capturarSnap(s,opt){
     else if(opt==='recuerdos')snap.chars[id]={moments:clonar(c.moments)};
     else if(opt==='animo')snap.chars[id]={annoyance:c.annoyance,volatility:c.volatility};
     else if(opt==='acepta'||opt==='sinRestric'||opt==='animoFav')snap.chars[id]={lat:clonar(c.latitude)};
+    else if(opt==='sinSated')snap.chars[id]={los:'lastOrgasmSlot'in c?c.lastOrgasmSlot:null,lsss:'lastSexStageSlot'in c?c.lastSexStageSlot:null,lssl:'lastSexStageLoad'in c?c.lastSexStageLoad:null,sl:'sexLoadToday'in c?c.sexLoadToday:null,sst:'sexStagesToday'in c?c.sexStagesToday:null,sor:'soreness'in c?clonar(c.soreness):null};
   });
   if(opt==='sinFatiga'&&s.player)snap.player={fatigue:s.player.fatigue,stats:clonar(s.player.stats)};
   return snap;
@@ -364,6 +380,10 @@ function restaurarOpt(s,opt,changes){
       if(d.volatility!=null)c.volatility=d.volatility;
     }else if(opt==='acepta'||opt==='sinRestric'||opt==='animoFav'){
       if(d.lat)c.latitude=d.lat;
+    }else if(opt==='sinSated'){
+      const BACK=(k,key)=>{const v=d[k];if(v===undefined)return;if(v===null)delete c[key];else c[key]=v};
+      BACK('los','lastOrgasmSlot');BACK('lsss','lastSexStageSlot');BACK('lssl','lastSexStageLoad');
+      BACK('sl','sexLoadToday');BACK('sst','sexStagesToday');BACK('sor','soreness');
     }
   });
   if(opt==='sinFatiga'&&snap.player&&s.player){
@@ -549,6 +569,7 @@ async function aplicar(auto){
     acepta:$('chkAcepta').checked,
     sinRestric:$('chkSinRestric').checked,
     animoFav:$('chkAnimoFav').checked,
+    sinSated:$('chkSinSated').checked,
   };
   /* modo EN VIVO: leer el estado del juego en marcha, mutarlo y devolverselo
      sin recargar (por mensajeria, igual que el propio juego al cargar partida). */
@@ -608,7 +629,7 @@ function encolarAplicar(auto){
   aplicarChain=p.catch(()=>{});
   return p;
 }
-for(const id of ['chkStats','chkArousal','chkRecuerdos','chkAnimo','chkFatiga','chkAcepta','chkSinRestric','chkAnimoFav']){
+for(const id of ['chkStats','chkArousal','chkRecuerdos','chkAnimo','chkFatiga','chkAcepta','chkSinRestric','chkAnimoFav','chkSinSated']){
   $(id).addEventListener('change',()=>encolarAplicar(false));
 }
 /* vigilancia en vivo: si el juego autoguarda, reaplicar */
