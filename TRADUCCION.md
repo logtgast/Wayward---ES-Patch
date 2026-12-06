@@ -83,3 +83,37 @@ dormitorio, escena de baño (bath_solo/naked/bathhouse) y vuelta a la sala
 resuelven cada una a la entrada EXACTA del pack; 0 errores. Tambien se
 revertio el cambio anterior de caja de aspecto en el panel (no era la
 causa).
+
+## Entrenador de partida (entrenador.html)
+
+Archivo aparte que se abre en el mismo navegador y carpeta que el juego.
+Lee y escribe la partida de `localStorage['tavern-game']` directamente, con
+el mismo formato que usa el juego: cabecera `\u0001wz1`, dos caracteres de
+tamanio, deflate crudo y empaquetado de 15 bits por caracter (+32), tal y
+como hace el par lM/wf del juego.
+
+Funciones: oro (cantidad fija), quitar la deuda, energia/animo/excitacion/
+atributos/fatiga al gusto, confianza de la chica, borrar los recuerdos
+negativos (momentos con emociones negativas o forzados) y "acepta todo",
+que anula las restricciones de todas las categorias (byCategory, marital,
+byPatron) poniendo restriction/restrictionClarity a 0 y encouragement/
+encouragementClarity a 100, de modo que acepte cualquier cosa aunque tenga
+las restricciones altisimas. Incluye copia de seguridad exportar/importar,
+reaplicacion automatica cada 3 s tras cada autoguardado del juego (modo
+vigilancia) y refresco en vivo. Para ver los cambios en una partida ya
+abierta: menu del juego -> Cargar partida.
+
+Correccion importante durante las pruebas: el empaquetador del entrenador
+acumulaba caracteres en el bufer y luego los pasaba a
+String.fromCharCode(...buf); al recibir CADENAS, fromCharCode las convierte
+con Number() y da NaN -> caracter \u0000, corrompiendo el save reescrito. El
+juego acumula NUMEROS antes del fromCharCode; el entrenador hace ahora lo
+mismo. Ademas: lectura/escritura de streams sin Blob/Response (writer/reader
+directos, mas compatible) y compresion de reserva por bloques almacenados si
+el navegador no tiene CompressionStream.
+
+Verificado en jsdom: deteccion del save real, aplicacion de los trucos
+(oro 999999, deuda 0, stats 100/100/100, confianza 100, 21 restricciones
+anuladas, 0 errores), save reescrito validado byte a byte con un decodificador
+independiente del formato del juego, y arranque del juego con el save
+trucado: entra en partida, muestra Oro 999999 en el HUD y 0 errores.

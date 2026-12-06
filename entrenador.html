@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Wayward — Entrenador de partida</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{background:#1c1917;color:#e7e5e4;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;margin:0;padding:24px;max-width:880px;margin-inline:auto}
+  h1{font-size:22px;margin:0 0 4px}
+  h2{font-size:16px;margin:0 0 8px;color:#d6d3d1}
+  .sub{color:#a8a29e;font-size:13px;margin-bottom:20px}
+  section{background:#292524;border:1px solid #44403c;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+  button{background:#57534e;border:1px solid #78716c;color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}
+  button:hover{background:#6b6560}
+  button.primary{background:#9f1239;border-color:#be123c}
+  button.primary:hover{background:#be123c}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  input[type=number]{background:#1c1917;border:1px solid #57534e;color:#fff;border-radius:6px;padding:7px 10px;width:130px;font-size:14px}
+  input[type=checkbox]{width:16px;height:16px;accent-color:#9f1239}
+  label.chk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+  #estado{font-size:14px}
+  #estado b{color:#fbbf24}
+  .ok{color:#4ade80}.bad{color:#f87171}.dim{color:#a8a29e}
+  .log{font-size:12.5px;color:#d6d3d1;background:#1c1917;border-radius:6px;padding:8px 10px;max-height:180px;overflow:auto;margin-top:8px;white-space:pre-wrap}
+  kbd{background:#44403c;border-radius:4px;padding:1px 6px;font-size:12px}
+  .note{font-size:13px;color:#a8a29e;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>Wayward — Entrenador de partida</h1>
+<div class="sub">Archivo independiente. Lee y modifica el guardado local del juego (<code>tavern-game</code>) en este navegador. Ábrelo en otra pestaña del mismo navegador y misma carpeta que el juego.</div>
+
+<section>
+  <h2>1 · Partida detectada</h2>
+  <div id="estado">Pulsa «Buscar partida».</div>
+  <div class="row"><button id="btnBuscar">Buscar partida</button><button id="btnRefrescar" disabled>Refrescar</button></div>
+</section>
+
+<section>
+  <h2>2 · Trucos</h2>
+
+  <h2 style="margin-top:10px">💰 Dinero</h2>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="chkOro" checked></label>
+    <span>Oro =</span><input type="number" id="oro" value="999999" min="0" step="1000">
+    <label class="chk"><input type="checkbox" id="chkDeuda" checked> Quitar la deuda (préstamo)</label>
+  </div>
+
+  <h2 style="margin-top:14px">📊 Stats del personaje</h2>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="chkStats" checked> Energía / Ánimo al 100</label>
+    <label class="chk"><input type="checkbox" id="chkArousal" checked> Excitación al 100</label>
+    <label class="chk"><input type="checkbox" id="chkAtrib"> Todos los atributos al 100</label>
+    <label class="chk"><input type="checkbox" id="chkFatiga" checked> Jugador sin fatiga</label>
+  </div>
+
+  <h2 style="margin-top:14px">💞 Sentimientos y humor</h2>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="chkConfianza" checked> Confianza al 100</label>
+    <label class="chk"><input type="checkbox" id="chkRecuerdos"> Recuerdos negativos → contentos e intensos</label>
+    <label class="chk"><input type="checkbox" id="chkAnimo"> Fastidio y volatilidad a 0</label>
+  </div>
+
+  <h2 style="margin-top:14px">🔓 Acepta todo sin titubear</h2>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="chkAcepta" checked> Todas las restricciones a 0 y ánimo favorable en todas las categorías (aunque estuvieran altísimas)</label>
+  </div>
+  <div class="note">Afecta a todos los personajes del guardado y también a las restricciones por cliente (byPatron) y conyugales (marital).</div>
+</section>
+
+<section>
+  <h2>3 · Aplicar</h2>
+  <div class="row">
+    <button class="primary" id="btnAplicar" disabled>APLICAR Y GUARDAR EN EL JUEGO</button>
+    <label class="chk"><input type="checkbox" id="chkVivo"> Vigilancia en vivo (reaplicar cada 3 s)</label>
+  </div>
+  <div id="log" class="log">Sin cambios todavía.</div>
+  <div class="note"><b>Cómo verlo dentro del juego:</b> los cambios se escriben en el guardado del navegador. Con el juego abierto, entra al menú (<kbd>☰</kbd>) → <b>Cargar partida</b>, o recarga la página del juego. Con la vigilancia activada, el entrenador reaplica los trucos cada vez que el juego autoguarda.</div>
+</section>
+
+<section>
+  <h2>4 · Copia de seguridad</h2>
+  <div class="row">
+    <button id="btnExport">Exportar save (JSON)</button>
+    <input type="file" id="fImport" accept=".json" style="font-size:13px">
+  </div>
+</section>
+
+<script>
+'use strict';
+const KEY='tavern-game', Y5='\u0001wz1', Tc=32, DG=15;
+
+/* ---------- códec (idéntico al del juego) ---------- */
+async function pumpStream(st){
+  const rd=st.getReader(),chunks=[];
+  for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value)}
+  let total=0;for(const c of chunks)total+=c.length;
+  const out=new Uint8Array(total);let o=0;
+  for(const c of chunks){out.set(c,o);o+=c.length}
+  return out;
+}
+async function inflateRaw(u8){
+  const ds=new DecompressionStream('deflate-raw');
+  const wr=ds.writable.getWriter();
+  await wr.write(u8);await wr.close();
+  return pumpStream(ds.readable);
+}
+async function deflateRaw(u8){
+  const cs=new CompressionStream('deflate-raw');
+  const wr=cs.writable.getWriter();
+  await wr.write(u8);await wr.close();
+  return pumpStream(cs.readable);
+}
+/* compresion sin perdida de reserva: bloques almacenados, descompresible por cualquier inflador */
+function deflateRawStore(u8){
+  const out=[];let i=0;
+  if(u8.length===0)return new Uint8Array([1,0,0,255,255]);
+  while(i<u8.length){
+    const chunk=Math.min(65535,u8.length-i);
+    const last=i+chunk>=u8.length?1:0;
+    out.push(last,chunk&255,chunk>>8&255,~chunk&255,(~chunk>>8)&255);
+    for(let j=0;j<chunk;j++)out.push(u8[i+j]);
+    i+=chunk;
+  }
+  return new Uint8Array(out);
+}
+function unpack15(str){
+  let t=Y5.length;
+  const len=(str.charCodeAt(t)-Tc)<<15|(str.charCodeAt(t+1)-Tc);
+  t+=2;
+  const out=new Uint8Array(len);let n=0,bits=0,a=0;
+  for(;t<str.length&&a<len;t++){
+    n=n<<DG|(str.charCodeAt(t)-Tc);bits+=DG;
+    while(bits>=8&&a<len){bits-=8;out[a++]=n>>>bits&255}
+    n&=(1<<bits)-1;
+  }
+  return out;
+}
+function pack15(bytes){
+  const parts=[Y5,String.fromCharCode(Tc+(bytes.length>>>15),Tc+(bytes.length&32767))];
+  let n=0,bits=0,buf=[];
+  for(let i=0;i<bytes.length;i++){
+    n=n<<8|bytes[i];bits+=8;
+    if(bits>=DG){
+      bits-=DG;buf.push(Tc+(n>>>bits&32767));n&=(1<<bits)-1;
+      if(buf.length===8192){parts.push(String.fromCharCode(...buf));buf=[]}
+    }
+  }
+  if(bits>0)buf.push(Tc+(n<<DG-bits&32767));
+  parts.push(String.fromCharCode(...buf));
+  return parts.join('');
+}
+async function decodeSave(raw){
+  if(!raw.startsWith(Y5))return{json:raw,compressed:false};
+  const bytes=unpack15(raw);
+  const inflated=await inflateRaw(bytes);
+  const json=new TextDecoder().decode(inflated);
+  JSON.parse(json);
+  return{json,compressed:true};
+}
+async function encodeSave(json,compressed){
+  if(!compressed)return json;
+  const bytes=new TextEncoder().encode(json);
+  let deflated;
+  try{deflated=await deflateRaw(bytes)}
+  catch(e){deflated=deflateRawStore(bytes)}
+  return pack15(deflated);
+}
+
+/* ---------- acceso al estado ---------- */
+function gameState(st){
+  if(st&&st.state&&st.state.state)return st.state.state;
+  if(st&&st.state&&st.state.characters)return st.state;
+  return null;
+}
+function eachCharacter(s,fn){
+  if(!s||!s.characters)return 0;
+  let n=0;
+  for(const id of Object.keys(s.characters)){
+    const c=s.characters[id];
+    if(c&&typeof c==='object'){fn(c);n++}
+  }
+  return n;
+}
+
+/* ---------- trucos ---------- */
+function zeroRestriction(entry,log){
+  if(!entry||typeof entry!=='object')return false;
+  if(typeof entry.restriction!=='number'&&entry.restriction==null)return false;
+  let changed=false;
+  if((entry.restriction??0)!==0){entry.restriction=0;changed=true}
+  if((entry.restrictionClarity??0)!==0){entry.restrictionClarity=0;changed=true}
+  if((entry.encouragement??0)!==100){entry.encouragement=100;changed=true}
+  if((entry.encouragementClarity??0)!==100){entry.encouragementClarity=100;changed=true}
+  return changed;
+}
+function acceptEverything(s,log){
+  let n=0;
+  eachCharacter(s,c=>{
+    const lat=c.latitude;if(!lat)return;
+    const walk=(obj,label)=>{
+      if(!obj||typeof obj!=='object')return;
+      for(const k of Object.keys(obj)){
+        const e=obj[k];
+        if(e&&typeof e==='object'){
+          if('restriction'in e||'encouragement'in e){if(zeroRestriction(e)){n++;log(' · '+k+': restricción → 0')}}
+          else walk(e,label+'.'+k);
+        }
+      }
+    };
+    walk(lat.byCategory,'byCategory');
+    walk(lat.marital,'marital');
+    walk(lat.byPatron,'byPatron');
+  });
+  return n;
+}
+function applyCheats(st,opts,log){
+  const s=gameState(st);
+  if(!s)throw new Error('El save no tiene la estructura esperada (state.state).');
+  const changes=[];
+
+  if(opts.oro!=null&&s.economy){
+    if(s.economy.gold!==opts.oro){s.economy.gold=opts.oro;changes.push('oro = '+opts.oro)}
+    if(opts.quitarDeuda&&s.economy.debt){changes.push('deuda '+s.economy.debt+' → 0');s.economy.debt=0}
+  }
+  eachCharacter(s,c=>{
+    if(opts.stats&&c.stats){
+      if(c.stats.energy!==100){c.stats.energy=100;changes.push((c.name||c.id)+': energía 100')}
+      if(c.stats.mood!==100){c.stats.mood=100;changes.push((c.name||c.id)+': ánimo 100')}
+    }
+    if(opts.arousal&&c.stats&&c.stats.arousal!==100){c.stats.arousal=100;changes.push((c.name||c.id)+': excitación 100')}
+    if(opts.atributos&&c.attributes){
+      for(const k of Object.keys(c.attributes)){
+        if(typeof c.attributes[k]==='number'&&c.attributes[k]!==100){c.attributes[k]=100}
+      }
+      changes.push((c.name||c.id)+': atributos a 100');
+    }
+    if(opts.confianza&&c.relationship&&c.relationship.trust!==100){c.relationship.trust=100;changes.push((c.name||c.id)+': confianza 100')}
+    if(opts.recuerdos&&Array.isArray(c.moments)){
+      let m=0;
+      for(const mom of c.moments){
+        if(!mom||typeof mom!=='object')continue;
+        const neg=['fear','anger','disgust','shame','humiliation','sadness','contempt'];
+        if(mom.feeling&&neg.includes(mom.feeling.emotion)){mom.feeling={emotion:'contentment',intensity:Math.max(mom.feeling.intensity||0,75)};m++}
+        else if(mom.feeling&&(mom.feeling.intensity??0)<75){mom.feeling.intensity=75;m++}
+        if(mom.forced){mom.forced=false;m++}
+        if(mom.wasPressuredIntoStage){mom.wasPressuredIntoStage=false;m++}
+        if(mom.coercedSinceSlot!=null){delete mom.coercedSinceSlot;m++}
+      }
+      if(m)changes.push((c.name||c.id)+': '+m+' recuerdos endulzados');
+    }
+    if(opts.animo){
+      if(c.annoyance){c.annoyance=0;changes.push((c.name||c.id)+': fastidio 0')}
+      if(c.volatility){c.volatility=0;changes.push((c.name||c.id)+': volatilidad 0')}
+    }
+  });
+  if(opts.acepta){
+    const n=acceptEverything(s,log);
+    if(n)changes.push('acepta todo: '+n+' restricciones anuladas');
+  }
+  if(opts.sinFatiga&&s.player){
+    if(s.player.fatigue){s.player.fatigue=0;changes.push('jugador: fatiga 0')}
+    if(s.player.stats){
+      for(const k of Object.keys(s.player.stats)){
+        if(typeof s.player.stats[k]==='number')s.player.stats[k]=100;
+      }
+      changes.push('jugador: stats a 100');
+    }
+  }
+  return changes;
+}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+const logEl=$('log');
+function log(msg){logEl.textContent=msg+'\n'+logEl.textContent}
+let CURRENT={raw:null,compressed:false,st:null};
+
+function leerSave(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){return{err:'Este navegador no comparte localStorage con el juego (ábrela como archivo local en la misma carpeta, o desde el mismo origen).'}}
+  return{raw};
+}
+async function detectar(){
+  const{raw,err}=leerSave();
+  const el=$('estado');
+  if(err){el.innerHTML='<span class="bad">'+err+'</span>';return}
+  if(!raw){el.innerHTML='<span class="bad">No hay guardado del juego en este navegador. Juega y deja que autoguarde primero.</span>';return}
+  try{
+    const{json,compressed}=await decodeSave(raw);
+    const st=JSON.parse(json);
+    const s=gameState(st);
+    if(!s)throw new Error('estructura desconocida');
+    CURRENT={raw,compressed,st};
+    const c=s.characters&&s.characters[s.primaryCharacterId];
+    const bits=[];
+    bits.push('Día <b>'+(s.day??'?')+'</b> · Oro <b>'+(s.economy?s.economy.gold:'?')+'</b> · Deuda <b>'+(s.economy?s.economy.debt:'?')+'</b>');
+    if(c)bits.push((c.name||c.id)+' — energía <b>'+c.stats?.energy+'</b> · ánimo <b>'+c.stats?.mood+'</b> · excitación <b>'+c.stats?.arousal+'</b> · confianza <b>'+(c.relationship?.trust??'?')+'</b>');
+    el.innerHTML='<span class="ok">✔ Partida encontrada</span> ('+(compressed?'comprimida':'sin comprimir')+')<br>'+bits.join('<br>');
+    $('btnAplicar').disabled=false;$('btnRefrescar').disabled=false;
+  }catch(e){
+    el.innerHTML='<span class="bad">No se pudo leer el guardado: '+e.message+'</span>';
+  }
+}
+async function aplicar(){
+  if(!CURRENT.st){await detectar();if(!CURRENT.st)return}
+  const opts={
+    oro:$('chkOro').checked?Math.max(0,Math.floor(+$('oro').value||0)):null,
+    quitarDeuda:$('chkDeuda').checked,
+    stats:$('chkStats').checked,
+    arousal:$('chkArousal').checked,
+    atributos:$('chkAtrib').checked,
+    sinFatiga:$('chkFatiga').checked,
+    confianza:$('chkConfianza').checked,
+    recuerdos:$('chkRecuerdos').checked,
+    animo:$('chkAnimo').checked,
+    acepta:$('chkAcepta').checked,
+  };
+  const cambios=[];
+  try{
+    const before=JSON.stringify(CURRENT.st);
+    const changes=applyCheats(CURRENT.st,opts,m=>cambios.push(m));
+    const after=JSON.stringify(CURRENT.st);
+    if(before===after){log('['+new Date().toLocaleTimeString()+'] Sin nada que cambiar (ya estaba aplicado).');return}
+    const raw2=await encodeSave(JSON.stringify(CURRENT.st),CURRENT.compressed);
+    localStorage.setItem(KEY,raw2);
+    CURRENT.raw=raw2;
+    log('['+new Date().toLocaleTimeString()+'] ✔ Guardado modificado y escrito:\n  '+changes.join('\n  '));
+    await detectar();
+  }catch(e){
+    log('['+new Date().toLocaleTimeString()+'] ✖ ERROR: '+e.message+(e.stack?'\n'+e.stack.split('\n')[1]:''));
+  }
+}
+/* vigilancia en vivo: si el juego autoguarda, reaplicar */
+let vivoTimer=null,lastRaw=null;
+function vigilar(){
+  if($('chkVivo').checked){
+    lastRaw=null;
+    vivoTimer=setInterval(async()=>{
+      const{raw}=leerSave();
+      if(!raw)return;
+      if(raw!==lastRaw){
+        lastRaw=raw;
+        CURRENT.raw=raw;
+        try{CURRENT.st=JSON.parse((await decodeSave(raw)).json)}catch(e){return}
+        await aplicar();
+        lastRaw=localStorage.getItem(KEY);
+      }
+    },3000);
+    log('Vigilancia en vivo ACTIVADA.');
+  }else{
+    clearInterval(vivoTimer);vivoTimer=null;
+    log('Vigilancia en vivo desactivada.');
+  }
+}
+try{window.addEventListener('storage',e=>{if(e.key===KEY&&$('chkVivo').checked)log('El juego ha escrito el guardado; la vigilancia lo reaplicará en unos segundos.')})}catch(e){}
+
+$('btnBuscar').addEventListener('click',detectar);
+$('btnRefrescar').addEventListener('click',detectar);
+$('btnAplicar').addEventListener('click',aplicar);
+$('chkVivo').addEventListener('change',vigilar);
+$('btnExport').addEventListener('click',async()=>{
+  const{raw}=leerSave();
+  if(!raw){alert('No hay guardado.');return}
+  const{json}=await decodeSave(raw);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  a.download='wayward-save-copia.json';a.click();
+});
+$('fImport').addEventListener('change',async ev=>{
+  const f=ev.target.files[0];if(!f)return;
+  const json=await f.text();
+  JSON.parse(json);
+  const{compressed}=CURRENT.compressed!=null?CURRENT:{compressed:true};
+  const raw2=await encodeSave(json,compressed);
+  localStorage.setItem(KEY,raw2);
+  log('Save importado y escrito.');
+  await detectar();
+});
+detectar();
+</script>
+</body>
+</html>
