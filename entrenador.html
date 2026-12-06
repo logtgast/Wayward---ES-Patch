@@ -89,7 +89,7 @@
   <h2>3 · Aplicar</h2>
   <div class="row">
     <button class="primary" id="btnAplicar" disabled>APLICAR Y GUARDAR EN EL JUEGO</button>
-    <label class="chk"><input type="checkbox" id="chkRecargar" checked> Recargar el juego al aplicar (ver los cambios al instante; al desmarcar algo, vuelve al estado original)</label>
+    <label class="chk"><input type="checkbox" id="chkRecargar"> Recargar el juego al aplicar (ver los cambios al instante; al desmarcar algo, vuelve al estado original)</label>
     <label class="chk"><input type="checkbox" id="chkVivo"> Vigilancia en vivo (reaplicar cada 3 s)</label>
   </div>
   <div id="log" class="log">Sin cambios todavía.</div>
@@ -117,17 +117,24 @@ async function pumpStream(st){
   for(const c of chunks){out.set(c,o);o+=c.length}
   return out;
 }
+/* IMPORTANTE: empezar a leer ANTES de escribir; si no, con saves grandes
+   (>32 KB) write() se bloquea por contrapresion y nunca resuelve. */
+function conLimite(p,ms,que){
+  return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(que+' (timeout '+ms+' ms)')),ms))]);
+}
 async function inflateRaw(u8){
   const ds=new DecompressionStream('deflate-raw');
+  const p=pumpStream(ds.readable);
   const wr=ds.writable.getWriter();
   await wr.write(u8);await wr.close();
-  return pumpStream(ds.readable);
+  return conLimite(p,15000,'descompresión');
 }
 async function deflateRaw(u8){
   const cs=new CompressionStream('deflate-raw');
+  const p=pumpStream(cs.readable);
   const wr=cs.writable.getWriter();
   await wr.write(u8);await wr.close();
-  return pumpStream(cs.readable);
+  return conLimite(p,15000,'compresión');
 }
 /* compresión sin pérdida de reserva: bloques almacenados, descomprimible por cualquier inflador */
 function deflateRawStore(u8){
