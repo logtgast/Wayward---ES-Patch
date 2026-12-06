@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Wayward — Entrenador de partida</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{background:#171412;color:#e7e5e4;font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif;margin:0;padding:24px 18px 60px;max-width:920px;margin-inline:auto}
+  h1{font-size:24px;margin:0 0 2px;color:#fbbf24}
+  h1 .v{font-size:12px;color:#a8a29e;font-weight:400;margin-left:8px}
+  .sub{color:#a8a29e;font-size:13.5px;margin-bottom:22px;max-width:75ch}
+  section{background:#221e1b;border:1px solid #44403c;border-radius:14px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 0 #0006 inset}
+  .titulo{display:flex;align-items:baseline;gap:10px;margin:0 0 4px}
+  .titulo h2{font-size:17px;margin:0;color:#fcd34d;font-weight:650}
+  .titulo .num{font-size:12px;color:#78716c;font-weight:600;letter-spacing:.5px}
+  .desc{color:#a8a29e;font-size:13px;margin:0 0 12px;max-width:78ch}
+  .bloque{background:#292524;border:1px solid #44403c;border-radius:10px;padding:12px 14px;margin:10px 0}
+  .bloque summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;font-weight:600;color:#d6d3d1;user-select:none}
+  .bloque summary::-webkit-details-marker{display:none}
+  .bloque summary:hover{color:#fff}
+  .bloque summary .flecha{color:#78716c;font-size:12px;transition:transform .15s}
+  .bloque[open] summary .flecha{transform:rotate(90deg)}
+  .bloque .gd{color:#a8a29e;font-size:12.5px;margin:8px 0 4px}
+  .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start;margin:8px 0}
+  .opt{display:flex;gap:9px;align-items:flex-start;flex:1 1 340px;max-width:100%;padding:8px 10px;background:#1c1917;border:1px solid #3c3733;border-radius:9px;cursor:pointer}
+  .opt:hover{border-color:#57534e}
+  .opt input[type=checkbox]{width:17px;height:17px;accent-color:#9f1239;margin-top:2px;flex:none;cursor:pointer}
+  .opt .txt{display:flex;flex-direction:column;gap:1px}
+  .opt .txt b{font-weight:600;font-size:14px;color:#e7e5e4}
+  .opt .txt small{color:#a8a29e;font-size:12px;line-height:1.45}
+  .opt .txt .linea{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{background:#57534e;border:1px solid #78716c;color:#fff;border-radius:9px;padding:9px 15px;cursor:pointer;font-size:14px}
+  button:hover{background:#6b6560}
+  button.primary{background:#9f1239;border-color:#be123c}
+  button.primary:hover{background:#be123c}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  input[type=number],input[type=text]{background:#1c1917;border:1px solid #57534e;color:#fff;border-radius:7px;padding:7px 10px;width:120px;font-size:14px}
+  input:focus{outline:2px solid #9f123955;border-color:#be123c}
+  select{background:#1c1917;border:1px solid #57534e;color:#fff;border-radius:7px;padding:8px 10px;font-size:13.5px;max-width:100%}
+  #estado{font-size:14px}
+  #estado b{color:#fbbf24}
+  .ok{color:#4ade80}.bad{color:#f87171}.dim{color:#a8a29e}
+  .tag{font-size:10.5px;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:1px;font-weight:600;letter-spacing:.3px}
+  .tmp{background:#78350f;color:#fcd34d}
+  .per{background:#14532d;color:#86efac}
+  .log{font-size:12.5px;color:#d6d3d1;background:#171412;border-radius:8px;padding:10px 12px;max-height:200px;overflow:auto;margin-top:10px;white-space:pre-wrap;border:1px solid #3c3733}
+  kbd{background:#44403c;border-radius:4px;padding:1px 6px;font-size:12px}
+  .note{font-size:12.5px;color:#a8a29e;margin-top:8px;white-space:pre-line}
+  /* modificador */
+  .mgrupo{margin:14px 0 2px;border-left:3px solid #78716c;padding-left:10px}
+  .mgrupo h3{margin:0;font-size:14.5px;color:#fcd34d}
+  .mgrupo p{margin:2px 0 0;font-size:12px;color:#a8a29e}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:6px;margin:8px 0 4px}
+  .mfield{display:flex;flex-direction:column;gap:2px;background:#1c1917;border:1px solid #3c3733;border-radius:8px;padding:7px 9px}
+  .mfield:hover{border-color:#57534e}
+  .mfield .fila{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .mfield label{font-size:13px;color:#d6d3d1;cursor:help}
+  .mfield small{font-size:11px;color:#78716c;line-height:1.35;display:block}
+  .mfield input{width:92px;padding:5px 8px;font-size:13px;text-align:right}
+  details.json{margin-top:12px}
+  details.json summary{cursor:pointer;color:#a8a29e;font-size:13.5px}
+  details.json textarea{width:100%;min-height:220px;background:#171412;color:#e7e5e4;border:1px solid #57534e;border-radius:8px;padding:9px;font:12.5px/1.45 ui-monospace,monospace;margin-top:8px}
+  .pasos{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+  .pasos .paso{background:#1c1917;border:1px solid #3c3733;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#d6d3d1}
+  .pasos .paso b{color:#fcd34d}
+</style>
+</head>
+<body>
+<h1>Wayward — Entrenador de partida <span class="v">funciona con el juego abierto, sin recargar</span></h1>
+<div class="sub">Archivo independiente que modifica tu partida <b>en vivo</b>: abres el juego, pulsas su botón <b>🎮 Entrenador</b> (abajo a la izquierda) y ambos se conectan solos, aunque el navegador aísle el almacenamiento local. También puedes abrir este archivo junto al juego y usar «Conectar con el juego». Nada de lo que hagas aquí recarga la página del juego ni rompe tu progreso.</div>
+
+<section>
+  <div class="titulo"><span class="num">PASO 1</span><h2>📱 Conectar con tu partida</h2></div>
+  <p class="desc">Detecta la partida abierta en el navegador. Si ves tu partida aquí, todo lo demás funciona sobre ella <b>al instante</b>.</p>
+  <div id="estado">Buscando partida…</div>
+  <div class="row">
+    <button id="btnConectar" class="primary">🔌 Conectar con el juego</button>
+    <span id="estadoBridge" class="dim"></span>
+  </div>
+  <div class="row">
+    <button id="btnBuscar">Buscar partida</button>
+    <button id="btnRefrescar" disabled>Refrescar</button>
+    <select id="selSave" style="display:none"></select>
+  </div>
+  <div id="diag" class="note"></div>
+</section>
+
+<section>
+  <div class="titulo"><span class="num">PASO 2</span><h2>🎛 Trucos</h2></div>
+  <p class="desc">Marca lo que quieras y pulsa <b>APLICAR</b> (paso 3). Cada opción explica qué toca dentro del juego.<br><span class="tag tmp">temporal</span> se mantiene mientras esté marcado y, al desmarcarlo, la chica recupera <b>exactamente</b> lo que tenía antes. <span class="tag per">permanente</span> se queda escrito en el guardado para siempre.</p>
+
+  <details class="bloque" open><summary><span class="flecha">▶</span>💰 Dinero de la casa <span class="tag per">permanente</span></summary>
+    <p class="gd">El oro de la taberna y el préstamo del alquiler. Se queda escrito en el save.</p>
+    <div class="row">
+      <label class="opt"><input type="checkbox" id="chkOro"><span class="txt"><span class="linea"><b>Oro =</b> <input type="number" id="oro" value="999999" min="0" step="1000"></span><small>Pone la bolsa de la casa a la cantidad que escribas.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkDeuda"><span class="txt"><b>Quitar la deuda</b><small>Apaga el préstamo: el alquiler vencido deja de agobiar.</small></span></label>
+    </div>
+  </details>
+
+  <details class="bloque" open><summary><span class="flecha">▶</span>📊 Cuerpo y ánimo de ella</summary>
+    <p class="gd">Su estado de hoy: cuánta energía le queda, cómo se siente por dentro, qué tan caliente está.</p>
+    <div class="row">
+      <label class="opt"><input type="checkbox" id="chkStats"><span class="txt"><b>Energía y ánimo al 100</b><span class="tag tmp">temporal</span><small>Energía (cuánto le queda esta noche) y ánimo (cómo se siente por dentro) fijados al máximo. No bajan mientras esté marcado.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkArousal"><span class="txt"><b>Excitación al 100</b><span class="tag tmp">temporal</span><small>Qué tan excitada está ahora mismo. Es uno de los mayores sumandos a la hora de aceptar algo.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkAtrib"><span class="txt"><b>Todos los atributos a 100</b><span class="tag per">permanente</span><small>Sus doce cualidades de nacimiento: Fuerza, Destreza, Vigor, Ingenio, Entereza, Encanto, Honestidad, Lúbido, Lealtad, Prudencia, Apertura y Temple. Se queda escrito.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkFatiga"><span class="txt"><b>Tú sin fatiga y al 100</b><span class="tag tmp">temporal</span><small>Tus stats y tu fatiga de protagonista mientras esté marcado.</small></span></label>
+    </div>
+  </details>
+
+  <details class="bloque"><summary><span class="flecha">▶</span>💗 Relación y sentimientos</summary>
+    <p class="gd">Lo que siente por ti y lo que le dejaron los días anteriores.</p>
+    <div class="row">
+      <label class="opt"><input type="checkbox" id="chkConfianza"><span class="txt"><span class="linea"><b>Confianza en ti =</b> <input type="number" id="conf" value="100" min="0" max="100" style="width:4.5em"></span><span class="tag per">permanente</span><small>Cuánto confía en ti (0–100). Escríbelo a tu gusto; se queda escrito en el save.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkRecuerdos"><span class="txt"><b>Sus recuerdos malos se endulzan</b><span class="tag tmp">temporal</span><small>Los momentos de miedo, rabia, vergüenza o humillación se vuelven contentos e intensos, y se borra la marca de «forzado». Lo que siente y hacia quién se recalcula a partir de aquí.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkAnimo"><span class="txt"><b>Fastidio y volatilidad a 0</b><span class="tag tmp">temporal</span><small>Fastidio = manoseo no deseado acumulado esta noche. Volatilidad = lo mucho que puede variar su humor de un día para otro.</small></span></label>
+    </div>
+  </details>
+
+  <details class="bloque"><summary><span class="flecha">▶</span>🔓 Permisos: lo que cree que quieres</summary>
+    <p class="gd">Su lectura de lo que le permites hacer con otros hombres, acto por acto. Aquí es donde «acepta sin titubear» se hace realidad.</p>
+    <div class="row">
+      <label class="opt"><input type="checkbox" id="chkAcepta"><span class="txt"><b>Acepta todo sin titubear</b><span class="tag tmp">temporal</span><small>Todas las restricciones (lo que cree que le prohibes) a 0 y su ánimo hacia cada acto favorable, en todas las categorías, lo conyugal y lo por cliente — aunque estuvieran altísimas.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkSinRestric"><span class="txt"><b>Solo quitar restricciones</b><span class="tag tmp">temporal</span><small>Anula lo que cree que le prohibes sin tocar lo que le gusta o le desagrada de cada acto.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkAnimoFav"><span class="txt"><b>Solo ánimo favorable</b><span class="tag tmp">temporal</span><small>Pone su ánimo hacia cada acto a 100 (le animas tú) sin tocar las restricciones.</small></span></label>
+      <label class="opt"><input type="checkbox" id="chkSinSated"><span class="txt"><b>Sin saciedad (acepta aunque esté «saciada»)</b><span class="tag tmp">temporal</span><small>El gran freno oculto: cuando ya se corrió, está agotada o le duele, su cuerpo dice no aunque las reglas digan sí. Esto hace que olvide corridas recientes, cansancio sexual y dolor.</small></span></label>
+    </div>
+    <p class="note">Al desmarcar cualquiera de estas cuatro, se restaura <b>exactamente</b> lo que había antes de activarla.</p>
+  </details>
+</section>
+
+<section>
+  <div class="titulo"><span class="num">PASO 3</span><h2>⚡ Aplicar</h2></div>
+  <p class="desc">Los cambios se aplican <b>al instante en el juego abierto</b> (sin recargar, sin parpadeo, sin perder nada de lo que llevas jugado).</p>
+  <div class="row">
+    <button class="primary" id="btnAplicar" disabled>APLICAR Y GUARDAR EN EL JUEGO</button>
+    <label class="opt" style="flex:1 1 420px"><input type="checkbox" id="chkVivo"><span class="txt"><b>Vigilancia en vivo</b><small>Mientras esté marcada, reaplica tus trucos cada 3 segundos por si el juego autoguarda: los valores temporales no bajan nunca. Desmárcala para dejar de vigilar.</small></span></label>
+  </div>
+  <div id="log" class="log">Sin cambios todavía.</div>
+</section>
+
+<section>
+  <div class="titulo"><span class="num">PASO 4</span><h2>🛠 Modificador manual</h2></div>
+  <p class="desc">Edición a mano de <b>todos</b> los campos guardados de cada chica — como abrir su ficha completa, pero editable. Los «impulsos» del juego (anhelo, deseo, social, seguridad…) son calculados: se recalculan solos a partir de lo que edites aquí.</p>
+  <div class="pasos">
+    <span class="paso"><b>1.</b> Elige chica</span>
+    <span class="paso"><b>2.</b> Cargar campos</span>
+    <span class="paso"><b>3.</b> Edita lo que quieras</span>
+    <span class="paso"><b>4.</b> Aplicar cambios</span>
+  </div>
+  <div class="row">
+    <select id="selModChar"></select>
+    <button id="btnModCargar">📂 Cargar campos</button>
+    <button id="btnModAplicar" class="primary">APLICAR CAMBIOS</button>
+  </div>
+  <div id="modForm"></div>
+  <details class="json"><summary>JSON avanzado: objeto completo de la chica (para listas y campos raros)</summary>
+    <textarea id="modJson" spellcheck="false"></textarea>
+    <div class="row"><button id="btnModJson">Sobrescribir con este JSON</button><span class="dim" style="font-size:12px;align-self:center">reemplaza el objeto entero de la chica; haz antes una copia de seguridad</span></div>
+  </details>
+</section>
+
+<section>
+  <div class="titulo"><span class="num">PASO 5</span><h2>💾 Copia de seguridad</h2></div>
+  <p class="desc">Exporta tu partida tal cual está ahora a un archivo JSON, o trae un JSON de vuelta. Hazlo antes de experimentar a lo loco.</p>
+  <div class="row">
+    <button id="btnExport">Exportar save (JSON)</button>
+    <input type="file" id="fImport" accept=".json" style="font-size:13px">
+  </div>
+</section>
+
+<script>
+'use strict';
+const KEY='tavern-game', Y5='\u0001wz1', Tc=32, DG=15;
+
+/* ---------- códec (idéntico al del juego) ---------- */
+async function pumpStream(st){
+  const rd=st.getReader(),chunks=[];
+  for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value)}
+  let total=0;for(const c of chunks)total+=c.length;
+  const out=new Uint8Array(total);let o=0;
+  for(const c of chunks){out.set(c,o);o+=c.length}
+  return out;
+}
+/* IMPORTANTE: empezar a leer ANTES de escribir; si no, con saves grandes
+   (>32 KB) write() se bloquea por contrapresion y nunca resuelve. */
+function conLimite(p,ms,que){
+  return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(que+' (timeout '+ms+' ms)')),ms))]);
+}
+async function inflateRaw(u8){
+  const ds=new DecompressionStream('deflate-raw');
+  const p=pumpStream(ds.readable);
+  const wr=ds.writable.getWriter();
+  await wr.write(u8);await wr.close();
+  return conLimite(p,15000,'descompresión');
+}
+async function deflateRaw(u8){
+  const cs=new CompressionStream('deflate-raw');
+  const p=pumpStream(cs.readable);
+  const wr=cs.writable.getWriter();
+  await wr.write(u8);await wr.close();
+  return conLimite(p,15000,'compresión');
+}
+/* compresión sin pérdida de reserva: bloques almacenados, descomprimible por cualquier inflador */
+function deflateRawStore(u8){
+  const out=[];let i=0;
+  if(u8.length===0)return new Uint8Array([1,0,0,255,255]);
+  while(i<u8.length){
+    const chunk=Math.min(65535,u8.length-i);
+    const last=i+chunk>=u8.length?1:0;
+    out.push(last,chunk&255,chunk>>8&255,(~chunk)&255,(~chunk>>8)&255);
+    for(let j=0;j<chunk;j++)out.push(u8[i+j]);
+    i+=chunk;
+  }
+  return new Uint8Array(out);
+}
+function unpack15(str){
+  let t=Y5.length;
+  const len=(str.charCodeAt(t)-Tc)<<15|(str.charCodeAt(t+1)-Tc);
+  t+=2;
+  const out=new Uint8Array(len);let n=0,bits=0,a=0;
+  for(;t<str.length&&a<len;t++){
+    n=n<<DG|(str.charCodeAt(t)-Tc);bits+=DG;
+    while(bits>=8&&a<len){bits-=8;out[a++]=n>>>bits&255}
+    n&=(1<<bits)-1;
+  }
+  return out;
+}
+function pack15(bytes){
+  const parts=[Y5,String.fromCharCode(Tc+(bytes.length>>>15),Tc+(bytes.length&32767))];
+  let n=0,bits=0,buf=[];
+  for(let i=0;i<bytes.length;i++){
+    n=n<<8|bytes[i];bits+=8;
+    if(bits>=DG){
+      bits-=DG;buf.push(Tc+(n>>>bits&32767));n&=(1<<bits)-1;
+      if(buf.length===8192){parts.push(String.fromCharCode(...buf));buf=[]}
+    }
+  }
+  if(bits>0)buf.push(Tc+(n<<DG-bits&32767));
+  parts.push(String.fromCharCode(...buf));
+  return parts.join('');
+}
+async function decodeSave(raw){
+  if(!raw.startsWith(Y5))return{json:raw,compressed:false};
+  const bytes=unpack15(raw);
+  const inflated=await inflateRaw(bytes);
+  const json=new TextDecoder().decode(inflated);
+  JSON.parse(json);
+  return{json,compressed:true};
+}
+async function encodeSave(json,compressed){
+  if(!compressed)return json;
+  const bytes=new TextEncoder().encode(json);
+  let deflated;
+  try{deflated=await deflateRaw(bytes)}
+  catch(e){deflated=deflateRawStore(bytes)}
+  return pack15(deflated);
+}
+
+/* ---------- acceso al estado ---------- */
+function gameState(st){
+  if(st&&st.state&&st.state.state)return st.state.state;
+  if(st&&st.state&&st.state.characters)return st.state;
+  return null;
+}
+function eachCharacter(s,fn){
+  if(!s||!s.characters)return 0;
+  let n=0;
+  for(const id of Object.keys(s.characters)){
+    const c=s.characters[id];
+    if(c&&typeof c==='object'){fn(c,id);n++}
+  }
+  return n;
+}
+function clonar(o){return o==null?o:JSON.parse(JSON.stringify(o))}
+
+/* ---------- trucos ---------- */
+function zeroRestriction(entry,log){
+  if(!entry||typeof entry!=='object')return false;
+  if(typeof entry.restriction!=='number'&&entry.restriction==null)return false;
+  let changed=false;
+  if((entry.restriction??0)!==0){entry.restriction=0;changed=true}
+  if((entry.restrictionClarity??0)!==0){entry.restrictionClarity=0;changed=true}
+  if((entry.encouragement??0)!==100){entry.encouragement=100;changed=true}
+  if((entry.encouragementClarity??0)!==100){entry.encouragementClarity=100;changed=true}
+  return changed;
+}
+function permisosGranulares(s,quitarRestric,animoFavorable){
+  let n=0;
+  eachCharacter(s,c=>{
+    const lat=c.latitude;if(!lat)return;
+    const walk=(obj)=>{
+      if(!obj||typeof obj!=='object')return;
+      for(const k of Object.keys(obj)){
+        const e=obj[k];
+        if(e&&typeof e==='object'){
+          if('restriction'in e||'encouragement'in e){
+            let ch=false;
+            if(quitarRestric){
+              if((e.restriction??0)!==0){e.restriction=0;ch=true}
+              if((e.restrictionClarity??0)!==0){e.restrictionClarity=0;ch=true}
+            }
+            if(animoFavorable){
+              if((e.encouragement??0)!==100){e.encouragement=100;ch=true}
+              if((e.encouragementClarity??0)!==100){e.encouragementClarity=100;ch=true}
+            }
+            if(ch)n++;
+          }
+          else walk(e);
+        }
+      }
+    };
+    walk(lat.byCategory);walk(lat.marital);walk(lat.byPatron);
+  });
+  return n;
+}
+function acceptEverything(s,log){
+  let n=0;
+  eachCharacter(s,c=>{
+    const lat=c.latitude;if(!lat)return;
+    const walk=(obj)=>{
+      if(!obj||typeof obj!=='object')return;
+      for(const k of Object.keys(obj)){
+        const e=obj[k];
+        if(e&&typeof e==='object'){
+          if('restriction'in e||'encouragement'in e){if(zeroRestriction(e)){n++;log(' · '+k+': restricción → 0')}}
+          else walk(e);
+        }
+      }
+    };
+    walk(lat.byCategory);
+    walk(lat.marital);
+    walk(lat.byPatron);
+  });
+  return n;
+}
+function applyCheats(st,opts,log){
+  const s=gameState(st);
+  if(!s)throw new Error('El save no tiene la estructura esperada (state.state).');
+  const changes=[];
+
+  if(opts.oro!=null&&s.economy){
+    if(s.economy.gold!==opts.oro){s.economy.gold=opts.oro;changes.push('oro = '+opts.oro)}
+    if(opts.quitarDeuda&&s.economy.debt){changes.push('deuda '+s.economy.debt+' → 0');s.economy.debt=0}
+  }
+  eachCharacter(s,c=>{
+    if(opts.stats&&c.stats){
+      if(c.stats.energy!==100){c.stats.energy=100;changes.push((c.name||c.id)+': energía 100')}
+      if(c.stats.mood!==100){c.stats.mood=100;changes.push((c.name||c.id)+': ánimo 100')}
+    }
+    if(opts.arousal&&c.stats&&c.stats.arousal!==100){c.stats.arousal=100;changes.push((c.name||c.id)+': excitación 100')}
+    if(opts.atributos&&c.attributes){
+      let m=0;
+      for(const k of Object.keys(c.attributes)){
+        if(typeof c.attributes[k]==='number'&&c.attributes[k]!==100){c.attributes[k]=100;m++}
+      }
+      if(m)changes.push((c.name||c.id)+': '+m+' atributos a 100');
+    }
+    if(opts.confianzaVal!=null&&c.relationship&&c.relationship.trust!==opts.confianzaVal){c.relationship.trust=opts.confianzaVal;changes.push((c.name||c.id)+': confianza '+opts.confianzaVal)}
+    if(opts.recuerdos&&Array.isArray(c.moments)){
+      let m=0;
+      for(const mom of c.moments){
+        if(!mom||typeof mom!=='object')continue;
+        const neg=['fear','anger','disgust','shame','humiliation','sadness','contempt'];
+        if(mom.feeling&&neg.includes(mom.feeling.emotion)){mom.feeling={emotion:'contentment',intensity:Math.max(mom.feeling.intensity||0,75)};m++}
+        else if(mom.feeling&&(mom.feeling.intensity??0)<75){mom.feeling.intensity=75;m++}
+        if(mom.forced){mom.forced=false;m++}
+        if(mom.wasPressuredIntoStage){mom.wasPressuredIntoStage=false;m++}
+        if(mom.coercedSinceSlot!=null){delete mom.coercedSinceSlot;m++}
+      }
+      if(m)changes.push((c.name||c.id)+': '+m+' recuerdos endulzados');
+    }
+    if(opts.animo){
+      if(c.annoyance){c.annoyance=0;changes.push((c.name||c.id)+': fastidio 0')}
+      if(c.volatility){c.volatility=0;changes.push((c.name||c.id)+': volatilidad 0')}
+    }
+  });
+  if(opts.acepta){
+    const n=acceptEverything(s,log);
+    if(n)changes.push('acepta todo: '+n+' restricciones anuladas');
+  }
+  if(opts.sinRestric||opts.animoFav){
+    const n=permisosGranulares(s,opts.sinRestric,opts.animoFav);
+    if(n)changes.push('permisos: '+n+' entradas ajustadas');
+  }
+  if(opts.sinSated){
+    let n=0;
+    eachCharacter(s,c=>{
+      let m=0;
+      if(c.lastOrgasmSlot!=null){c.lastOrgasmSlot=null;m++}
+      if(c.lastSexStageSlot!=null){c.lastSexStageSlot=null;m++}
+      if(c.lastSexStageLoad!=null){c.lastSexStageLoad=0;m++}
+      if(c.sexLoadToday){c.sexLoadToday=0;m++}
+      if(c.sexStagesToday){c.sexStagesToday=0;m++}
+      if(c.soreness&&typeof c.soreness==='object'){c.soreness={};m++}
+      if(m)n++;
+    });
+    if(n)changes.push('sin saciedad: '+n+' chica(s) olvidan el cansancio/resentimiento sexual (aceptan sin titubear)');
+  }
+  if(opts.sinFatiga&&s.player){
+    if(s.player.fatigue){s.player.fatigue=0;changes.push('jugador: fatiga 0')}
+    if(s.player.stats){
+      let m=0;
+      for(const k of Object.keys(s.player.stats)){
+        if(typeof s.player.stats[k]==='number'&&s.player.stats[k]!==100){s.player.stats[k]=100;m++}
+      }
+      if(m)changes.push('jugador: '+m+' stats a 100');
+    }
+  }
+  return changes;
+}
+
+/* ---------- temporales: instantánea al activar, restauración al desactivar ---------- */
+const TEMPORALES=['stats','arousal','recuerdos','animo','sinFatiga','acepta','sinRestric','animoFav','sinSated'];
+const NOMBRE_OPT={stats:'Energía/Ánimo',arousal:'Excitación',recuerdos:'Recuerdos',animo:'Fastidio/Volatilidad',sinFatiga:'Fatiga/stats del jugador',acepta:'Acepta todo (restricciones)',sinRestric:'Solo restricciones a 0',animoFav:'Solo ánimo favorable',sinSated:'Sin saciedad'};
+let SNAPS={};
+function capturarSnap(s,opt){
+  const snap={chars:{}};
+  eachCharacter(s,(c,id)=>{
+    if(opt==='stats')snap.chars[id]={energy:c.stats?c.stats.energy:null,mood:c.stats?c.stats.mood:null};
+    else if(opt==='arousal')snap.chars[id]={arousal:c.stats?c.stats.arousal:null};
+    else if(opt==='recuerdos')snap.chars[id]={moments:clonar(c.moments)};
+    else if(opt==='animo')snap.chars[id]={annoyance:c.annoyance,volatility:c.volatility};
+    else if(opt==='acepta'||opt==='sinRestric'||opt==='animoFav')snap.chars[id]={lat:clonar(c.latitude)};
+    else if(opt==='sinSated')snap.chars[id]={los:'lastOrgasmSlot'in c?c.lastOrgasmSlot:null,lsss:'lastSexStageSlot'in c?c.lastSexStageSlot:null,lssl:'lastSexStageLoad'in c?c.lastSexStageLoad:null,sl:'sexLoadToday'in c?c.sexLoadToday:null,sst:'sexStagesToday'in c?c.sexStagesToday:null,sor:'soreness'in c?clonar(c.soreness):null};
+  });
+  if(opt==='sinFatiga'&&s.player)snap.player={fatigue:s.player.fatigue,stats:clonar(s.player.stats)};
+  return snap;
+}
+function restaurarOpt(s,opt,changes){
+  const snap=SNAPS[opt];if(!snap)return;
+  eachCharacter(s,(c,id)=>{
+    const d=snap.chars&&snap.chars[id];if(!d)return;
+    if(opt==='stats'&&c.stats){
+      if(d.energy!=null)c.stats.energy=d.energy;
+      if(d.mood!=null)c.stats.mood=d.mood;
+    }else if(opt==='arousal'&&c.stats){
+      if(d.arousal!=null)c.stats.arousal=d.arousal;
+    }else if(opt==='recuerdos'){
+      if(d.moments)c.moments=d.moments;
+    }else if(opt==='animo'){
+      if(d.annoyance!=null)c.annoyance=d.annoyance;
+      if(d.volatility!=null)c.volatility=d.volatility;
+    }else if(opt==='acepta'||opt==='sinRestric'||opt==='animoFav'){
+      if(d.lat)c.latitude=d.lat;
+    }else if(opt==='sinSated'){
+      const BACK=(k,key)=>{const v=d[k];if(v===undefined)return;if(v===null)delete c[key];else c[key]=v};
+      BACK('los','lastOrgasmSlot');BACK('lsss','lastSexStageSlot');BACK('lssl','lastSexStageLoad');
+      BACK('sl','sexLoadToday');BACK('sst','sexStagesToday');BACK('sor','soreness');
+    }
+  });
+  if(opt==='sinFatiga'&&snap.player&&s.player){
+    s.player.fatigue=snap.player.fatigue;
+    if(snap.player.stats)s.player.stats=snap.player.stats;
+  }
+  delete SNAPS[opt];
+  changes.push(NOMBRE_OPT[opt]+': restaurado al estado previo');
+}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+const logEl=$('log');
+function log(msg){logEl.textContent=msg+'\n'+logEl.textContent}
+let CURRENT={key:null,via:null,compressed:false,st:null};
+let CANDS=[];
+let BRIDGE=null; /* ventana del juego conectada por mensajería */
+let LIVESUP=false; /* el juego expone su store: aplicar en vivo sin recargar */
+
+function setStatus(t){$('estadoBridge').textContent=t}
+
+/* --- puente directo con la ventana del juego (funciona aunque el navegador aísle el localStorage) --- */
+function pingWin(win,timeout){
+  if(!win||win.closed)return Promise.resolve(null);
+  return new Promise(res=>{
+    const n='p'+Math.random();
+    const h=ev=>{const d=ev.data;if(d&&d.__wwTrainer===1&&d.nonce===n&&d.type==='pong'){window.removeEventListener('message',h);res(win)}};
+    window.addEventListener('message',h);
+    try{win.postMessage({__wwTrainer:1,action:'ping',nonce:n},'*')}catch(e){window.removeEventListener('message',h);res(null)}
+    setTimeout(()=>{window.removeEventListener('message',h);res(null)},timeout||900);
+  });
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* nombres posibles del archivo del juego, en la misma carpeta */
+const CANDIDATOS=['index.html','wayward-2026-11-09.html','wayward.html','juego.html'];
+async function pingRepetido(win,intentos,ms,etiqueta){
+  for(let i=1;i<=intentos;i++){
+    const ok=await pingWin(win);
+    if(ok)return ok;
+    if(etiqueta)setStatus('Esperando a que cargue '+etiqueta+'… (intento '+i+' de '+intentos+')');
+    await sleep(ms);
+  }
+  return null;
+}
+async function conectar(){
+  setStatus('Buscando el juego…');
+  /* 1) si el entrenador fue abierto por el juego, ese es el canal */
+  let win=window.opener&&!window.opener.closed?window.opener:null;
+  let ok=win?await pingRepetido(win,4,700):null;
+  if(ok){BRIDGE=ok;setStatus('✔ Conectado al juego.');log('Conectado al juego por mensajería directa.');await escanear();return}
+  /* 2) abrir la ventana del juego; probar los nombres típicos de archivo */
+  for(const cand of CANDIDATOS){
+    if(BRIDGE&&!BRIDGE.closed){try{BRIDGE.close()}catch(e){}}
+    let w2=null;
+    try{w2=window.open(cand,'wwJuego','width=1200,height=850')}catch(e){}
+    if(!w2){setStatus('El navegador bloqueó la ventana emergente: permite las ventanas emergentes de esta página, o abre el entrenador con el botón 🎮 del juego.');return}
+    BRIDGE=w2;
+    setStatus('Abriendo '+cand+'…');
+    ok=await pingRepetido(w2,5,500,cand);
+    if(ok){BRIDGE=ok;setStatus('✔ Conectado al juego ('+cand+').');log('Conectado al juego por mensajería directa ('+cand+').');await escanear();return}
+    try{w2.close()}catch(e){}
+  }
+  setStatus('✖ Ninguna ventana del juego respondió. Causa más probable: el index.html de esa carpeta es una versión ANTIGUA sin el puente. Descarga el index.html actualizado del repositorio (se reconoce por el botón 🎮 Entrenador abajo a la izquierda), comprueba que el juego se llama index.html y que no bloquea las ventanas emergentes.');
+}
+function bridgeRequest(action,extra){
+  if(!BRIDGE||BRIDGE.closed)return Promise.resolve(null);
+  return new Promise(res=>{
+    const n='r'+Math.random();
+    const h=ev=>{const d=ev.data;if(d&&d.__wwTrainer===1&&d.nonce===n){window.removeEventListener('message',h);res(d)}};
+    window.addEventListener('message',h);
+    try{BRIDGE.postMessage(Object.assign({__wwTrainer:1,action,nonce:n},extra||{}),'*')}catch(e){window.removeEventListener('message',h);res(null)}
+    setTimeout(()=>{window.removeEventListener('message',h);res(null)},4000);
+  });
+}
+
+function etiquetaSave(s,k){
+  const c=s.characters&&s.characters[s.primaryCharacterId];
+  let t='Día '+(s.day??'?')+' · Oro '+(s.economy?s.economy.gold:'?');
+  if(c&&c.name)t+=' · '+c.name;
+  return k+' — '+t;
+}
+async function escanear(){
+  const el=$('estado'),diag=$('diag'),sel=$('selSave');
+  let keys;
+  try{keys=Object.keys(localStorage)}
+  catch(e){keys=[]}
+  const cand=[];
+  for(const k of keys){
+    let v=null;try{v=localStorage.getItem(k)}catch(e){continue}
+    if(!v||v.length<10)continue;
+    try{
+      const{json,compressed}=await decodeSave(v);
+      const st=JSON.parse(json);
+      const s=gameState(st);
+      if(!s)continue;
+      cand.push({k,via:'local',compressed,st,label:etiquetaSave(s,k)});
+    }catch(e){/* no es un save */}
+  }
+  cand.sort((a,b)=>(a.k===KEY?0:1)-(b.k===KEY?0:1));
+  let diagPuente='';
+  if(BRIDGE&&!BRIDGE.closed){
+    let r=await bridgeRequest('read');
+    if((!r||!r.raw)&&!cand.length)r=await new Promise(res=>setTimeout(async()=>res(await bridgeRequest('read')),1500));
+    if(!r)diagPuente='el juego no respondió a la lectura del guardado';
+    else if(r.type!=='save')diagPuente='respuesta inesperada del juego ('+r.type+')';
+    else if(!r.raw)diagPuente='el juego no tiene «'+(r.key||KEY)+'» en su localStorage'+(r.tavernKeys&&r.tavernKeys.length?' (sí tiene: '+r.tavernKeys.join(', ')+')':' (sin claves tavern-*)');
+    else{
+      try{
+        const{json,compressed}=await decodeSave(r.raw);
+        const st=JSON.parse(json);
+        const s=gameState(st);
+        if(s)cand.unshift({k:r.key||KEY,via:'bridge',compressed,st,label:'🎮 (juego conectado) '+etiquetaSave(s,r.key||KEY)});
+        else diagPuente='el guardado llegó pero no tiene la estructura esperada';
+      }catch(e){diagPuente='el guardado llegó pero no pude decodificarlo: '+e.message}
+    }
+  }
+  CANDS=cand;
+  let d='Origen de esta página: '+location.href+' · '+keys.length+' clave(s) en el localStorage · '+cand.length+' guardado(s).';
+  if(!cand.length){
+    el.innerHTML='<span class="bad">No he encontrado ningún guardado.</span>'+(diagPuente?' <b>Causa:</b> '+diagPuente:'')+' Pulsa <b>🔌 Conectar con el juego</b>: abre (o encuentra) la ventana del juego y se comunica con ella directamente, sin depender del localStorage.';
+    if(diagPuente)d+='\nPuente conectado, pero: '+diagPuente+'.';
+    if(keys.length)d+='\nClaves visibles: '+keys.map(k=>k+' ('+localStorage.getItem(k).length+' car.)').join(', ');
+    d+='\n\nSin conexión directa, este archivo solo ve el localStorage de su MISMO origen (mismo navegador y perfil, y mismo esquema: doble clic con doble clic, o mismo servidor/puerto). La conexión directa del botón funciona con ambas ventanas en la misma carpeta.';
+    diag.textContent=d;
+    return;
+  }
+  diag.textContent=d;
+  sel.style.display='';
+  sel.innerHTML='';
+  cand.forEach((c,i)=>{const op=document.createElement('option');op.value=String(i);op.textContent=c.label;sel.appendChild(op)});
+  let pick=cand.findIndex(c=>c.via==='bridge');
+  if(pick<0)pick=cand.findIndex(c=>c.k===KEY);
+  if(pick<0)pick=0;
+  sel.value=String(pick);
+  $('btnRefrescar').disabled=false;
+  await detectar();
+}
+async function detectar(){
+  const c=CANDS[+($('selSave').value||0)];
+  const el=$('estado');
+  if(!c){el.innerHTML='<span class="bad">No hay guardado disponible.</span>';return}
+  let raw=null;
+  if(c.via==='bridge'){const r=await bridgeRequest('read');raw=r&&r.raw;if(!raw)log('Lectura por puente fallida'+(r&&r.tavernKeys&&r.tavernKeys.length?' (claves del juego: '+r.tavernKeys.join(', ')+')':''))}
+  else{try{raw=localStorage.getItem(c.k)}catch(e){}}
+  if(!raw){el.innerHTML='<span class="bad">El guardado está vacío. Juega y deja que autoguarde primero.</span>';return}
+  try{
+    const{json,compressed}=await decodeSave(raw);
+    const st=JSON.parse(json);
+    const s=gameState(st);
+    if(!s)throw new Error('estructura desconocida');
+    const same=CURRENT.via===c.via&&CURRENT.key===c.k;
+    CURRENT={key:c.k,via:c.via,compressed,st};
+    if(!same)SNAPS={}; /* save distinto: las instantáneas previas ya no aplican */
+    const ch=s.characters&&s.characters[s.primaryCharacterId];
+    const bits=[];
+    bits.push('Día <b>'+(s.day??'?')+'</b> · Oro <b>'+(s.economy?s.economy.gold:'?')+'</b> · Deuda <b>'+(s.economy?s.economy.debt:'?')+'</b>');
+    if(ch)bits.push((ch.name||ch.id)+' — energía <b>'+ch.stats?.energy+'</b> · ánimo <b>'+ch.stats?.mood+'</b> · excitación <b>'+ch.stats?.arousal+'</b> · confianza <b>'+(ch.relationship?.trust??'?')+'</b>');
+    el.innerHTML='<span class="ok">✔ Partida encontrada</span> ('+(c.via==='bridge'?'conectada al juego':compressed?'comprimida':'sin comprimir')+')<br>'+bits.join('<br>');
+    $('btnAplicar').disabled=false;
+  }catch(e){
+    el.innerHTML='<span class="bad">No se pudo leer el guardado: '+e.message+'</span>';
+  }
+}
+async function escribirRaw(raw2){
+  if(CURRENT.via==='bridge'){
+    const r=await bridgeRequest('write',{raw:raw2});
+    if(!r||r.type!=='written')throw new Error('el juego no confirmó la escritura'+(r&&r.message?': '+r.message:''));
+    return;
+  }
+  localStorage.setItem(CURRENT.key,raw2);
+}
+async function aplicar(auto){
+  const opts={
+    oro:$('chkOro').checked?Math.max(0,Math.floor(+$('oro').value||0)):null,
+    quitarDeuda:$('chkDeuda').checked,
+    stats:$('chkStats').checked,
+    arousal:$('chkArousal').checked,
+    atributos:$('chkAtrib').checked,
+    sinFatiga:$('chkFatiga').checked,
+    confianzaVal:$('chkConfianza').checked?Math.max(0,Math.min(100,Math.floor(+$('conf').value||0))):null,
+    recuerdos:$('chkRecuerdos').checked,
+    animo:$('chkAnimo').checked,
+    acepta:$('chkAcepta').checked,
+    sinRestric:$('chkSinRestric').checked,
+    animoFav:$('chkAnimoFav').checked,
+    sinSated:$('chkSinSated').checked,
+  };
+  /* modo EN VIVO: leer el estado del juego en marcha, mutarlo y devolverselo
+     sin recargar (por mensajeria, igual que el propio juego al cargar partida). */
+  let live=false,s=null;
+  if(CURRENT.via==='bridge'&&BRIDGE&&!BRIDGE.closed){
+    const pr=await bridgeRequest('pinglive');
+    if(pr&&pr.type==='liveok'&&pr.live){
+      const r=await bridgeRequest('readlive');
+      if(r&&r.type==='live'&&r.state){live=true;s=r.state;LIVESUP=true}
+    }
+  }
+  if(!live){
+    if(!CURRENT.st){await detectar();if(!CURRENT.st)return}
+    s=gameState(CURRENT.st);
+  }
+  if(!s){log('El save no tiene la estructura esperada.');return}
+  const cambios=[];
+  /* 1) desmarcadas ahora: restaurar su instantánea */
+  for(const opt of TEMPORALES){
+    if(!opts[opt]&&SNAPS[opt])restaurarOpt(s,opt,cambios);
+  }
+  /* 2) recién marcadas: capturar el estado previo ANTES de tocar nada */
+  for(const opt of TEMPORALES){
+    if(opts[opt]&&!SNAPS[opt])SNAPS[opt]=capturarSnap(s,opt);
+  }
+  try{
+    const before=JSON.stringify(s);
+    const changes=applyCheats({state:{state:s}},opts,m=>cambios.push(m));
+    const after=JSON.stringify(s);
+    if(before===after&&!cambios.length){
+      if(!auto)log('['+new Date().toLocaleTimeString()+'] Sin nada que cambiar (ya estaba aplicado).');
+      return;
+    }
+    if(live){
+      const r=await bridgeRequest('livepatch',{state:JSON.stringify(s)});
+      if(r&&r.type==='patched'){
+        log('['+new Date().toLocaleTimeString()+'] ✔ Aplicado EN VIVO (sin recargar):\n  '+cambios.join('\n  '));
+        return;
+      }
+      log('['+new Date().toLocaleTimeString()+'] ✖ El juego no aceptó el cambio en vivo ('+((r&&r.message)||'sin respuesta')+'). Se escribe en el disco: recarga (F5) o «Cargar partida» para verlo.');
+    }
+    CURRENT.st.state.state=s;
+    const raw2=await encodeSave(JSON.stringify(CURRENT.st),CURRENT.compressed);
+    await escribirRaw(raw2);
+    CURRENT.raw=raw2;
+    log('['+new Date().toLocaleTimeString()+'] ✔ '+(cambios.length?'Guardado modificado y escrito (recarga o «Cargar partida» para verlo):\n  '+cambios.join('\n  '):'Sin cambios de valores.'));
+    await detectar();
+  }catch(e){
+    log('['+new Date().toLocaleTimeString()+'] ✖ ERROR: '+e.message+(e.stack?'\n'+e.stack.split('\n')[1]:''));
+  }
+}
+/* los temporales reaccionan al momento: marcar aplica, desmarcar restaura.
+   Las llamadas se ENCOLAN para que dos casillas cambiadas seguidas no se pisen. */
+let aplicarChain=Promise.resolve();
+function encolarAplicar(auto){
+  const p=aplicarChain.then(()=>aplicar(auto));
+  aplicarChain=p.catch(()=>{});
+  return p;
+}
+for(const id of ['chkStats','chkArousal','chkRecuerdos','chkAnimo','chkFatiga','chkAcepta','chkSinRestric','chkAnimoFav','chkSinSated']){
+  $(id).addEventListener('change',()=>encolarAplicar(false));
+}
+/* vigilancia en vivo: si el juego autoguarda, reaplicar */
+let vivoTimer=null,lastRaw=null;
+async function leerUltimoRaw(){
+  if(CURRENT.via==='bridge'){const r=await bridgeRequest('read');return r&&r.raw}
+  try{return localStorage.getItem(CURRENT.key)}catch(e){return null}
+}
+function vigilar(){
+  if($('chkVivo').checked){
+    lastRaw=null;
+    vivoTimer=setInterval(async()=>{
+      if(CURRENT.via==='bridge'&&LIVESUP){await encolarAplicar(true);return}
+      if(!CURRENT.st)return;
+      const raw=await leerUltimoRaw();
+      if(!raw)return;
+      if(raw!==lastRaw){
+        lastRaw=raw;
+        CURRENT.raw=raw;
+        try{CURRENT.st=JSON.parse((await decodeSave(raw)).json)}catch(e){return}
+        await encolarAplicar(true);
+        lastRaw=null; /* releer el próximo tick (el entrenador acaba de escribir) */
+      }
+    },3000);
+    log('Vigilancia en vivo ACTIVADA'+(LIVESUP?' (en vivo, sin recargas).':'.'))
+  }else{
+    clearInterval(vivoTimer);vivoTimer=null;
+    log('Vigilancia en vivo desactivada.');
+  }
+}
+try{window.addEventListener('storage',e=>{if(e.key===CURRENT.key&&$('chkVivo').checked)log('El juego ha escrito el guardado; la vigilancia lo reaplicará en unos segundos.')})}catch(e){}
+
+$('btnConectar').addEventListener('click',conectar);
+$('btnBuscar').addEventListener('click',async()=>{setStatus('Buscando partidas…');try{await escanear()}catch(e){setStatus('✖ Error al buscar: '+e.message);log('Error al buscar: '+e.message);return}if(!CANDS.length)setStatus(BRIDGE?'✖ El juego está conectado pero no entregó un guardado legible (mira el diagnóstico de abajo).':'✖ Sin partida: pulsa primero «Conectar con el juego».');});
+$('btnRefrescar').addEventListener('click',escanear);
+$('selSave').addEventListener('change',detectar);
+$('btnAplicar').addEventListener('click',()=>encolarAplicar(false));
+
+/* ---------- 4 · modificador manual ---------- */
+const ETIQUETA={'stats.energy':'Energía','stats.mood':'Ánimo','stats.arousal':'Excitación','attributes.strength':'Fuerza','attributes.deftness':'Destreza','attributes.vigor':'Vigor','attributes.wit':'Ingenio','attributes.composure':'Entereza','attributes.charm':'Encanto','attributes.honesty':'Honestidad','attributes.libido':'Libido','attributes.loyalty':'Lealtad','attributes.caution':'Prudencia','attributes.openness':'Apertura','attributes.confidence':'Temple','skills.cooking':'Cocina','skills.serving':'Servicio','affinities.romantic':'Romántico','affinities.oral':'Oral','affinities.vaginal':'Vaginal','affinities.anal':'Anal','affinities.breast':'Pechos','affinities.exhibition':'Exhibicionismo','affinities.dominance':'Control','affinities.prostitution':'Prostitución','affinities.drinking':'Bebiendo','affinities.taboo':'Prohibido','leanMix.loyalty':'Lealtad (inclinación)','leanMix.honesty':'Honestidad (inclinación)','leanMix.modesty':'Recato (inclinación)','leanMix.wanting':'Deseo (inclinación)','relationship.trust':'Confianza','relationship.patronInteractionsEncouraged':'Ánimo con patronos','selfConcept.openness':'Apertura (concepto propio)','selfConcept.confidence':'Temple (concepto propio)','intoxication.level':'Embriaguez (nivel)','intoxication.drinksToday':'Bebidas hoy','intoxication.peakToday':'Pico de embriaguez hoy','annoyance':'Fastidio','volatility':'Volatilidad','raising':'Crianza','busyUntilSlot':'Ocupada hasta (turno)','name':'Nombre','outfit':'Atuendo','lean':'Inclinación','currentTask':'Tarea actual','growthRates.openness.increase':'Apertura: subida/día','growthRates.openness.decrease':'Apertura: bajada/día','growthRates.confidence.increase':'Temple: subida/día','growthRates.confidence.decrease':'Temple: bajada/día','orgasmsToday':'Orgasmos hoy','lastOrgasmSlot':'Última corrida (turno)','lastSexStageSlot':'Último acto (turno)','lastSexStageLoad':'Carga del último acto','sexLoadToday':'Carga sexual hoy','sexStagesToday':'Actos sexuales hoy','tabooWarming':'Calentamiento del tabú','traitsAtGeneration.openness':'Apertura (generación)','traitsAtGeneration.confidence':'Temple (generación)','purse':'Su bolsa (dinero personal)','service':'Servicio','fame':'Fama','scandal':'Escándalo','notoriety':'Notoriedad (multiplicador)','renown':'Renombre (multiplicador)'};
+const MOD_GRUPO={stats:'📊 Stats',attributes:'💪 Atributos',skills:'🍽 Habilidades',affinities:'❤ Afinidades (gustos)',leanMix:'🧭 Inclinación',relationship:'💍 Relación',selfConcept:'🪞 Concepto propio',intoxication:'🍺 Embriaguez',growthRates:'📈 Ritmo de cambio',soreness:'🩹 Dolor muscular (cuerpo)','__texto':'✏ Texto','__rest':'⚙ Otros',conditioning:'🩹 Acostumbrada (cuerpo)',picks:'🎚 Lo que elegiste al crearla',service:'🗣 Servicio',fame:'🌟 Fama',scandal:'🔥 Escándalo',notoriety:'⚙ Notoriedad',renown:'⚙ Renombre'};
+const GRUPO_DESC={
+ stats:'Su estado de hoy: cuánto le queda de noche, cómo se siente por dentro, qué tan excitada está (todo 0–100).',
+ attributes:'Las cualidades con las que nace: seis aptitudes, su apetito, y su apertura y temple (0–100). No cambian solas al jugar.',
+ skills:'Lo que sabe hacer en la taberna: servir sin derramar y cocinar mejor (0–100).',
+ affinities:'Lo que le gusta y lo que no, de −2 (lo odia) a +2 (le encanta). La experiencia las mueve despacio; un gusto amado la hace más dispuesta, uno odiado lo contrario.',
+ leanMix:'Hacia dónde tira su carácter al crearse (−100…+100).',
+ relationship:'Lo que siente por ti: cuánto confía y qué tanto ánimo le das con otros hombres.',
+ selfConcept:'Hacia dónde van su apertura y su temple por dentro: quién cree ella que es.',
+ intoxication:'Cuán borracha está: nivel, bebidas de hoy y pico alcanzado.',
+ growthRates:'La velocidad a la que su apertura y su temple suben o bajan cada día.',
+ soreness:'Cuánta molestia siente, parte por parte: coño, boca, trasero, pechos. Sensible, dolorida, en carne viva. Cura en días.',
+ conditioning:'Qué partes de su cuerpo se han acostumbrado a ser usadas (0–100): cuanto más acostumbrada, menos le duelen los actos sobre esa parte.',
+ picks:'Los deslizadores que marcaste al crearla (recatada/atrevida, tímida/temeraria…). Mueven su punto de partida.',
+ '__texto':'Campos de texto: nombre, ropa, tarea.',
+ '__rest':'Otros campos internos del guardado.',
+ service:'La reputación de servicio de la taberna (0–100).',
+ fame:'La fama de la casa (0–100).',
+ scandal:'El escándalo que la rodea (0–100).',
+ notoriety:'Multiplicador interno del escándalo.',
+ renown:'Multiplicador interno de la fama.'
+};
+const EXPLICA={
+ 'stats.energy':'Cuánto le queda esta noche (0–100).',
+ 'stats.mood':'Cómo se siente por dentro (0–100).',
+ 'stats.arousal':'Qué tan excitada está ahora mismo (0–100).',
+ 'attributes.strength':'Fuerza bruta: una mujer fuerte puede repeler a un hombre que la agarra tras un no (0–100).',
+ 'attributes.deftness':'Manos rápidas y seguras: sirve sin derramar, cocina mejor y nota la mano atrevida a tiempo (0–100).',
+ 'attributes.vigor':'Resistencia: aguanta toda la noche, tolera mejor la bebida y su cuerpo aguantará más antes de decir basta (0–100).',
+ 'attributes.wit':'Qué tan lista es: ve a través de las excusas y deja de beber a tiempo (0–100). No cambia al jugar.',
+ 'attributes.composure':'Qué tan bien se sostiene: tarda en alterarse y es difícil de doblar con magia (0–100).',
+ 'attributes.charm':'Su presencia: atrae más a los hombres, atiende mejor y consigue mejores precios (0–100).',
+ 'attributes.honesty':'Si te dice la verdad o guarda secretos (0–100). Bajo 40 guarda secretos.',
+ 'attributes.libido':'Su apetito sexual: lo quiere más a menudo, está lista antes tras correrse y es más propensa a buscarte (0–100).',
+ 'attributes.loyalty':'Cuánto pesa lo que tiene contigo cuando otro hombre la desea (0–100). Una leal rechaza incluso cuando quiere.',
+ 'attributes.caution':'Su prudencia ante lo desconocido (0–100).',
+ 'attributes.openness':'Qué tan libre de inhibiciones está: la base de lo que está dispuesta a hacer (0–100).',
+ 'attributes.confidence':'Su temple: una atrevida actúa según lo que quiere; una tímida calla y cede (0–100).',
+ 'skills.cooking':'Qué tan bien cocina (0–100).',
+ 'skills.serving':'Qué tan bien sirve en las mesas (0–100).',
+ 'relationship.trust':'Cuánto confía en ti (0–100).',
+ 'relationship.patronInteractionsEncouraged':'Cuánto ánimo le das tú con otros hombres (0–100).',
+ 'selfConcept.openness':'Apertura que cree tener por dentro (0–100).',
+ 'selfConcept.confidence':'Temple que cree tener por dentro (0–100).',
+ 'intoxication.level':'Cuán borracha está ahora mismo (0: sobria … 10: desmayada).',
+ 'intoxication.drinksToday':'Bebidas que ha tomado hoy (máximo 10).',
+ 'intoxication.peakToday':'Lo borracha que llegó a estar hoy.',
+ 'annoyance':'Manoseo no deseado acumulado esta noche. Bájalo y irá más a gusto.',
+ 'volatility':'Lo mucho que puede variar su humor de un día para otro.',
+ 'raising':'Cómo de estricta fue su crianza.',
+ 'busyUntilSlot':'Turno hasta el que está ocupada con una tarea.',
+ 'tabooWarming':'Lo calentado que está el tema prohibido entre vosotros.',
+ 'orgasmsToday':'Cuántas veces se ha corrido hoy.',
+ 'lastOrgasmSlot':'Turno de su última corrida (bórralo/ponlo bajo para que esté fresca).',
+ 'lastSexStageSlot':'Turno de su último acto.',
+ 'lastSexStageLoad':'Cómo de intenso fue ese último acto.',
+ 'sexLoadToday':'Carga sexual total de hoy.',
+ 'sexStagesToday':'Cuántos actos lleva hoy.',
+ 'traitsAtGeneration.openness':'Apertura con la que se generó (0–100).',
+ 'traitsAtGeneration.confidence':'Temple con el que se generó (0–100).',
+ 'leanMix.loyalty':'Tirón hacia lealtad (−100) o a extraños (+100) al crearse.',
+ 'leanMix.honesty':'Tirón de honestidad al crearse (−100…+100).',
+ 'leanMix.modesty':'Tirón de recato al crearse (−100…+100).',
+ 'leanMix.wanting':'Tirón de deseo al crearse (−100…+100).',
+ 'growthRates.openness.increase':'Cuánto sube su apertura por día.',
+ 'growthRates.openness.decrease':'Cuánto baja su apertura por día.',
+ 'growthRates.confidence.increase':'Cuánto sube su temple por día.',
+ 'growthRates.confidence.decrease':'Cuánto baja su temple por día.',
+};
+EXPLICA['purse']='El dinero personal que lleva ella encima (monedas). Se llena con las propinas que le tocan.';
+EXPLICA['service']='Cómo de bien atiende la casa (0–100): pobre, adecuado, respetado, querido. Los hombres bien servidos la suben; en ella entra más gente.';
+EXPLICA['fame']='Cuánto ha llegado el nombre de la casa (0–100): oscura, local, conocida, famosa. Vienen más hombres y más desconocidos.';
+EXPLICA['scandal']='Lo que el pueblo dice de ella (0–100): desconocida, susurrada, comentada, notoria, infame, una leyenda. Se desvanece si no les da nada nuevo.';
+EXPLICA['notoriety']='Multiplicador interno del escándalo.';
+EXPLICA['renown']='Multiplicador interno de la fama.';
+EXPLICA['conditioning']='Cuánto tiene acostumbrada esa parte del cuerpo (0–100). A mayor valor, menos dolor y más aguante.';
+function explicaDe(path){
+  const p=path.join('.');if(EXPLICA[p])return EXPLICA[p];
+  if(path[0]==='conditioning')return 'Cuánto tiene acostumbrada esa parte del cuerpo (0–100). A mayor valor, menos dolor y más aguante.';
+  if(path[0]==='picks')return 'Uno de los deslizadores que marcaste al crearla.';
+  return '';
+}
+function rangoDe(path){
+  const p=path.join('.');
+  if(p.startsWith('attributes.')||p.startsWith('stats.')||p.startsWith('selfConcept.')||p==='annoyance')return[0,100];
+  if(p.startsWith('skills.'))return[0,100];
+  if(p==='relationship.trust'||p==='relationship.patronInteractionsEncouraged')return[0,100];
+  if(p.startsWith('affinities.'))return[-5,5];
+  if(p.startsWith('leanMix.'))return[-100,100];
+  if(p==='intoxication.level')return[0,10];
+  if(p==='intoxication.drinksToday')return[0,10];
+  if(p.startsWith('soreness.'))return[0,100];
+  if(p==='volatility'||p==='raising')return[0,100];
+  if(p.startsWith('conditioning.'))return[0,100];
+  if(p==='service'||p==='fame'||p==='scandal')return[0,100];
+  return null;
+}
+const MOD_SKIP=new Set(['latitude','moments','notedMoments','feelings','id','archetypeId','latentTraits','noticedLatentTraits']);
+const MOD_STR=new Set(['name','outfit','lean','currentTask']);
+function deepGet(o,path){let cur=o;for(const k of path){if(cur==null||typeof cur!=='object')return undefined;cur=cur[k]}return cur}
+function deepSet(o,path,val){let cur=o;for(let i=0;i<path.length-1;i++){if(cur==null||typeof cur!=='object')return false;cur=cur[path[i]]}if(cur==null||typeof cur!=='object')return false;cur[path[path.length-1]]=val;return true}
+async function estadoFresco(){
+  if(CURRENT.via==='bridge'&&BRIDGE&&!BRIDGE.closed){
+    const pr=await bridgeRequest('pinglive');
+    if(pr&&pr.type==='liveok'&&pr.live){
+      const r=await bridgeRequest('readlive');
+      if(r&&r.type==='live'&&r.state)return{s:r.state,live:true};
+    }
+  }
+  if(!CURRENT.st)await detectar();
+  if(!CURRENT.st)return null;
+  return{s:gameState(CURRENT.st),live:false};
+}
+async function escribirEstadoFresco(r,cambios,titulo){
+  if(r.live){
+    const rr=await bridgeRequest('livepatch',{state:JSON.stringify(r.s)});
+    if(rr&&rr.type==='patched'){log('✔ '+titulo+' EN VIVO (sin recargar):\n  '+cambios.join('\n  '));return true}
+    log('✖ El juego no aceptó el cambio en vivo ('+((rr&&rr.message)||'sin respuesta')+').');
+  }
+  CURRENT.st.state.state=r.s;
+  const raw2=await encodeSave(JSON.stringify(CURRENT.st),CURRENT.compressed);
+  await escribirRaw(raw2);CURRENT.raw=raw2;
+  log('✔ '+titulo+' escrito en el guardado (recarga o «Cargar partida» para verlo):\n  '+cambios.join('\n  '));
+  await detectar();
+  return true;
+}
+let MOD_TARGET=null; /* {kind:'char',id} | {kind:'player'} | {kind:'patrons'} */
+function objetivoDe(v){return v==='__player'?{kind:'player'}:v==='__patrons'?{kind:'patrons'}:v==='__tavern'?{kind:'tavern'}:{kind:'char',id:v}}
+function raizDe(s,t){
+  if(!t)return null;
+  if(t.kind==='player')return s.player;
+  if(t.kind==='patrons')return Array.isArray(s.patronRecords)?s.patronRecords:(s.patronRecords??[]);
+  if(t.kind==='tavern'){if(!s.tavernReputation||typeof s.tavernReputation!=='object')s.tavernReputation={};return s.tavernReputation}
+  return s.characters&&s.characters[t.id];
+}
+function construirFormulario(raiz,target){
+  MOD_TARGET=target||MOD_TARGET;const cont=$('modForm');cont.innerHTML='';
+  if(Array.isArray(raiz)){cont.innerHTML='<div class="note">Esto es una lista (no campos sueltos): edítala con el JSON avanzado de abajo.</div>';const ta=$('modJson');if(ta)ta.value=JSON.stringify(raiz,null,2);return}
+  const grupos={};
+  (function recorre(obj,prefix,depth){
+    for(const k of Object.keys(obj||{})){
+      const v=obj[k];const path=prefix.concat(k);
+      if(path.length===1&&MOD_SKIP.has(k))continue;
+      if(typeof v==='number'&&isFinite(v)){(grupos[path[0]]=grupos[path[0]]||[]).push({path,v})}
+      else if(typeof v==='string'&&path.length===1&&MOD_STR.has(k)){(grupos['__texto']=grupos['__texto']||[]).push({path,v})}
+      else if(typeof v==='object'&&v&&!Array.isArray(v)&&depth<2){recorre(v,path,depth+1)}
+    }
+  })(raiz,[],0);
+  const orden=Object.keys(grupos).sort((a,b)=>{const w=k=>k==='stats'?0:k==='attributes'?1:k==='__texto'?9:2;return w(a)-w(b)});
+  for(const g of orden){
+    const cab=document.createElement('div');cab.className='mgrupo';
+    cab.innerHTML='<h3>'+(MOD_GRUPO[g]||g)+'</h3>'+(GRUPO_DESC[g]?'<p>'+GRUPO_DESC[g]+'</p>':'');
+    cont.appendChild(cab);
+    const grid=document.createElement('div');grid.className='mgrid';cont.appendChild(grid);
+    for(const item of grupos[g]){
+      const texto=typeof item.v==='string';
+      const card=document.createElement('div');card.className='mfield';
+      const fila=document.createElement('div');fila.className='fila';
+      const lab=document.createElement('label');
+      const eti=ETIQUETA[item.path.join('.')]||item.path.join('.');
+      const exp=explicaDe(item.path);
+      lab.textContent=eti;if(exp)lab.title=exp;
+      const inp=document.createElement('input');
+      inp.dataset.path=item.path.join('.');
+      if(!texto){
+        inp.type='number';inp.step='any';inp.value=item.v;
+        const rg=rangoDe(item.path);
+        if(rg){inp.min=rg[0];inp.max=rg[1]}
+      }else{inp.type='text';inp.value=item.v}
+      fila.appendChild(lab);fila.appendChild(inp);card.appendChild(fila);
+      if(exp){const sm=document.createElement('small');sm.textContent=exp;card.appendChild(sm)}
+      else if(texto){const sm=document.createElement('small');sm.textContent='texto libre';card.appendChild(sm)}
+      grid.appendChild(card);
+    }
+  }
+  if(!orden.length)cont.innerHTML='<div class="note">No hay campos editables en esta chica.</div>';
+  const ta=$('modJson');if(ta)ta.value=JSON.stringify(raiz,null,2);
+}
+$('btnModCargar').addEventListener('click',async()=>{
+  try{
+    const r=await estadoFresco();if(!r){log('Modificador: sin partida detectada.');return}
+    const sel=$('selModChar');const prev=sel.value;sel.innerHTML='';
+    const ids=[];eachCharacter(r.s,(c,id)=>{ids.push(id);const o=document.createElement('option');o.value=id;o.textContent=(c.name||id)+(c.id?' ('+c.id+')':'');sel.appendChild(o)});
+    {const o=document.createElement('option');o.value='__player';o.textContent='👤 Tú (protagonista)';sel.appendChild(o);ids.push('__player')}
+    {const o=document.createElement('option');o.value='__patrons';o.textContent='🎀 Registros de patronos (JSON)';sel.appendChild(o);ids.push('__patrons')}
+    {const o=document.createElement('option');o.value='__tavern';o.textContent='🏠 Reputación de la taberna';sel.appendChild(o);ids.push('__tavern')}
+    if(prev&&ids.includes(prev))sel.value=prev;
+    const tgt=objetivoDe(sel.value);
+    const c=raizDe(r.s,tgt);
+    if(!c){log('Modificador: no pude leer ese objetivo.');return}
+    construirFormulario(c,tgt);
+    log('Modificador: campos cargados ('+(r.live?'en vivo':'del disco')+'). Cambia los valores y pulsa APLICAR CAMBIOS.');
+  }catch(e){log('✖ Modificador: '+e.message)}
+});
+$('selModChar').addEventListener('change',async()=>{
+  try{const r=await estadoFresco();if(!r)return;
+    const tgt=objetivoDe($('selModChar').value);
+    const c=raizDe(r.s,tgt);if(c)construirFormulario(c,tgt)}catch(e){log('✖ Modificador: '+e.message)}
+});
+$('btnModAplicar').addEventListener('click',async()=>{
+  try{
+    const id=$('selModChar').value;if(!id){log('Modificador: carga primero los campos.');return}
+    const tgt=objetivoDe(id);
+    const r=await estadoFresco();if(!r){log('Modificador: sin partida detectada.');return}
+    const c=raizDe(r.s,tgt);if(!c){log('Modificador: ese objetivo ya no está en la partida.');return}
+    const cambios=[];
+    for(const inp of document.querySelectorAll('#modForm [data-path]')){
+      const path=inp.dataset.path.split('.');const cur=deepGet(c,path);
+      if(inp.type==='number'){
+        const v=parseFloat(inp.value);
+        if(!isFinite(v)||v===cur)continue;
+        deepSet(c,path,v);cambios.push((ETIQUETA[path.join('.')]||path.join('.'))+': '+cur+' → '+v);
+      }else if(inp.type==='text'){
+        const v=inp.value;
+        if(v===cur)continue;
+        deepSet(c,path,v);cambios.push((ETIQUETA[path.join('.')]||path.join('.'))+': «'+cur+'» → «'+v+'»');
+      }
+    }
+    if(!cambios.length){log('Modificador: sin cambios que aplicar.');return}
+    const nombre=id==='__player'?'Tú (protagonista)':id==='__patrons'?'Registros de patronos':id==='__tavern'?'Reputación de la taberna':String((c&&c.name)||id);
+    await escribirEstadoFresco(r,cambios,'Modificador ('+nombre+')');
+    const c2=raizDe(r.s,tgt);if(c2)construirFormulario(c2,tgt);
+  }catch(e){log('✖ Modificador: '+e.message)}
+});
+$('btnModJson').addEventListener('click',async()=>{
+  try{
+    const id=$('selModChar').value;if(!id){log('Modificador: carga primero los campos.');return}
+    const obj=JSON.parse($('modJson').value);
+    if(obj==null||typeof obj!=='object')throw new Error('el JSON debe ser un objeto o una lista');
+    const tgt=objetivoDe(id);
+    const r=await estadoFresco();if(!r){log('Modificador: sin partida detectada.');return}
+    let nombre;
+    if(tgt.kind==='player'){if(Array.isArray(obj))throw new Error('el protagonista debe ser un objeto');r.s.player=obj;nombre='Tú (protagonista)'}
+    else if(tgt.kind==='patrons'){if(!Array.isArray(obj))throw new Error('los registros de patronos deben ser una lista');r.s.patronRecords=obj;nombre='Registros de patronos'}
+    else if(tgt.kind==='tavern'){if(Array.isArray(obj))throw new Error('la reputación debe ser un objeto');r.s.tavernReputation=obj;nombre='Reputación de la taberna'}
+    else{if(Array.isArray(obj))throw new Error('la chica debe ser un objeto');if(!r.s.characters||!(id in r.s.characters))throw new Error('esa chica ya no está en la partida');r.s.characters[id]=obj;nombre=obj.name||id}
+    await escribirEstadoFresco(r,['objeto completo reemplazado'],'Modificador JSON ('+nombre+')');
+    construirFormulario(obj,tgt);
+  }catch(e){log('✖ Modificador JSON: '+e.message)}
+});
+$('chkVivo').addEventListener('change',vigilar);
+$('btnExport').addEventListener('click',async()=>{
+  const raw=await leerUltimoRaw();
+  if(!raw){alert('No hay guardado.');return}
+  const{json}=await decodeSave(raw);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  a.download='wayward-save-copia.json';a.click();
+});
+$('fImport').addEventListener('change',async ev=>{
+  const f=ev.target.files[0];if(!f)return;
+  const json=await f.text();
+  JSON.parse(json);
+  const compressed=CURRENT.compressed!=null?CURRENT.compressed:true;
+  const raw2=await encodeSave(json,compressed);
+  await escribirRaw(raw2);
+  log('Save importado y escrito'+(CURRENT.via==='bridge'?' en el juego conectado':'')+'.');
+  await escanear();
+});
+/* si el entrenador fue abierto por el botón 🎮 del juego, conectar enseguida */
+if(window.opener&&!window.opener.closed){setStatus('Conectando con el juego…');conectar()}
+escanear();
+</script>
+</body>
+</html>
