@@ -343,28 +343,47 @@ let BRIDGE=null; /* ventana del juego conectada por mensajería */
 function setStatus(t){$('estadoBridge').textContent=t}
 
 /* --- puente directo con la ventana del juego (funciona aunque el navegador aísle el localStorage) --- */
-function pingWin(win){
+function pingWin(win,timeout){
   if(!win||win.closed)return Promise.resolve(null);
   return new Promise(res=>{
     const n='p'+Math.random();
     const h=ev=>{const d=ev.data;if(d&&d.__wwTrainer===1&&d.nonce===n&&d.type==='pong'){window.removeEventListener('message',h);res(win)}};
     window.addEventListener('message',h);
     try{win.postMessage({__wwTrainer:1,action:'ping',nonce:n},'*')}catch(e){window.removeEventListener('message',h);res(null)}
-    setTimeout(()=>{window.removeEventListener('message',h);res(null)},1500);
+    setTimeout(()=>{window.removeEventListener('message',h);res(null)},timeout||900);
   });
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* nombres posibles del archivo del juego, en la misma carpeta */
+const CANDIDATOS=['index.html','wayward-2026-11-09.html','wayward.html','juego.html'];
+async function pingRepetido(win,intentos,ms,etiqueta){
+  for(let i=1;i<=intentos;i++){
+    const ok=await pingWin(win);
+    if(ok)return ok;
+    if(etiqueta)setStatus('Esperando a que cargue '+etiqueta+'… (intento '+i+' de '+intentos+')');
+    await sleep(ms);
+  }
+  return null;
 }
 async function conectar(){
   setStatus('Buscando el juego…');
+  /* 1) si el entrenador fue abierto por el juego, ese es el canal */
   let win=window.opener&&!window.opener.closed?window.opener:null;
-  let ok=await pingWin(win);
-  if(!ok&&(!BRIDGE||BRIDGE.closed)){
-    BRIDGE=window.open('index.html','wwJuego','width=1200,height=850');
-    if(!BRIDGE){setStatus('El navegador bloqueó la ventana emergente: permite las ventanas emergentes de esta página, o abre el entrenador con el botón 🎮 del juego.');return}
-    setStatus('Juego abierto en una ventana nueva; espera a que cargue…');
+  let ok=win?await pingRepetido(win,4,700):null;
+  if(ok){BRIDGE=ok;setStatus('✔ Conectado al juego.');log('Conectado al juego por mensajería directa.');await escanear();return}
+  /* 2) abrir la ventana del juego; probar los nombres típicos de archivo */
+  for(const cand of CANDIDATOS){
+    if(BRIDGE&&!BRIDGE.closed){try{BRIDGE.close()}catch(e){}}
+    let w2=null;
+    try{w2=window.open(cand,'wwJuego','width=1200,height=850')}catch(e){}
+    if(!w2){setStatus('El navegador bloqueó la ventana emergente: permite las ventanas emergentes de esta página, o abre el entrenador con el botón 🎮 del juego.');return}
+    BRIDGE=w2;
+    setStatus('Abriendo '+cand+'…');
+    ok=await pingRepetido(w2,5,500,cand);
+    if(ok){BRIDGE=ok;setStatus('✔ Conectado al juego ('+cand+').');log('Conectado al juego por mensajería directa ('+cand+').');await escanear();return}
+    try{w2.close()}catch(e){}
   }
-  if(!ok)ok=await pingWin(BRIDGE);
-  if(ok){BRIDGE=ok;setStatus('✔ Conectado al juego.');log('Conectado al juego por mensajería directa.');await escanear()}
-  else setStatus('El juego no responde todavía. Si acabas de abrirlo, espera unos segundos y pulsa Conectar de nuevo.');
+  setStatus('✖ Ninguna ventana del juego respondió. Causa más probable: el index.html de esa carpeta es una versión ANTIGUA sin el puente. Descarga el index.html actualizado del repositorio (se reconoce por el botón 🎮 Entrenador abajo a la izquierda), comprueba que el juego se llama index.html y que no bloquea las ventanas emergentes.');
 }
 function bridgeRequest(action,extra){
   if(!BRIDGE||BRIDGE.closed)return Promise.resolve(null);

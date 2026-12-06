@@ -161,9 +161,16 @@ localStorage sigue disponible como alternativa (escanea todas las claves).
 Ademas: las aplicaciones de trucos ahora se ENCOLAN, para que marcar o
 desmarcar varias casillas seguidas no provoque carreras entre escrituras.
 
+Conexion paciente: "Conectar" reintenta el ping mientras el juego carga y,
+si la ventana abierta no responde, prueba otros nombres tipicos del archivo
+(index.html, wayward-2026-11-09.html, wayward.html, juego.html). Si no hay
+ventana de juego abierta no pierde tiempo intentando hablar con ella.
+
 Verificado en jsdom: el puente del juego responde ping/lectura/escritura y
 ignora mensajes ajenos (0 errores); el entrenador conecta con un juego
 simulado en otro origen y SIN ningun save en su localStorage, aplica los
 trucos a traves del puente (oro 999999, deuda 0, stats 100, restricciones
-anuladas), restaura los temporales al desmarcar, y la bateria completa
-(juego, packs reales, creador, export) sigue en verde.
+anuladas), restaura los temporales al desmarcar; una primera candidata
+MUERTA (index.html sin puente) se descarta y conecta con la siguiente
+(wayward-2026-11-09.html); y la bateria completa (juego, packs reales,
+creador, export) sigue en verde.
